@@ -4043,7 +4043,7 @@ function latinNameLanguage(name){
 const LANGS=[['en','English'],['zh','简体中文'],['zh-Hant','繁體中文'],['ja','日本語'],['ko','한국어'],['es','Español'],['pt','Português'],['fr','Français'],['de','Deutsch'],['it','Italiano'],['ru','Русский'],['ar','العربية'],['hi','हिन्दी'],['id','Bahasa Indonesia'],['tr','Türkçe'],['vi','Tiếng Việt'],['th','ไทย']];
 // Each language owns its phrases, patterns and interface labels.
 const I18N=Object.fromEntries(LANGS.filter(([code])=>code!=='zh').map(([code])=>[code,{ready:false,words:{},pats:{}}]));
-I18N.zh={ready:true,words:{},pats:{},ui:{"trophy":{"stop":["停止连抽","下一张后停止"],"centuries":["跨世纪","收集 {n} 张在抽到时已跨越世纪的卡"],"silver":["银发传奇","收集 {n} 张已满 70 岁且有 SSR 及以上天赋的卡"]},"binderSort":["图鉴排序","从高到低排序","最新收录","体质","智力","幸福","名气","相貌","运气","一生寿命"]}};
+I18N.zh={ready:true,words:{},pats:{},ui:{"trophy":{"stop":["停止连抽","下一张后停止"],"centuries":["女主角","收集 {n} 位女性角色"],"silver":["人气王","收集 {n} 张热度 10000 以上的卡"]},"binderSort":["图鉴排序","从高到低排序","最新收录","体质","智力","幸福","名气","相貌","运气","一生寿命"]}};
 const loadLanguage=createLanguageLoader(I18N,WISH_CALLS,i18nWishes);
 // wishes are built from templates: fill a language's templates with the same picks as the Chinese
 function i18nWishes(lang,M){
@@ -4072,14 +4072,14 @@ const I18N_PATS=[
   ['giftQuota',/^今日已领取 (\d+) \/ (\d+) 份礼物$/],
   ['shelfReset',/^货架重置$/],['goldLv',/^([\d,]+)级可免费领取$/],
   ['g_open',/^开启 ([\d,]+) 包$/],['g_cards',/^拥有 ([\d,]+) 张卡$/],['g_level',/^升到 ([\d,]+) 级$/],['g_tier',/^拥有 ([\d,]+) 张 (R|SR|SSR|UR)$/],['g_rainbow',/^集齐 ([\d,]+) 种稀有度$/],
-  ['g_places',/^收集 ([\d,]+) 个地区的人$/],['g_home',/^同一个地区收集 ([\d,]+) 人$/],['g_eras',/^五个时代各收集 ([\d,]+) 人$/],['g_old',/^收集 ([\d,]+) 个公元前 5000 年以前出生的人$/],
-  ['g_now',/^收集 ([\d,]+) 个 1950 年以后出生的人$/],['g_roles',/^收集 ([\d,]+) 种职业$/],['g_elders',/^收集 ([\d,]+) 位活过 80 岁的人$/],['g_century',/^收集 ([\d,]+) 位活过 100 岁的人$/],
-  ['g_babies',/^收集 ([\d,]+) 个不满 1 岁的人$/],['g_talents',/^收集 ([\d,]+) 种不同的天赋$/],['g_gifted',/^拥有 ([\d,]+) 张带 3 个以上天赋的卡$/],['g_genius',/^拥有 ([\d,]+) 个 SSR 以上的天赋$/],
+  ['g_places',/^收集 ([\d,]+) 部作品的角色$/],['g_home',/^同一部作品收集 ([\d,]+) 人$/],['g_eras',/^收集 ([\d,]+) 种作品类型的角色$/],['g_old',/^收集 ([\d,]+) 张热度 5000 以上的卡$/],
+  ['g_now',/^收集 ([\d,]+) 位主角$/],['g_roles',/^收集 ([\d,]+) 种角色定位$/],['g_elders',/^收集 ([\d,]+) 位年龄 40 岁以上的角色$/],['g_century',/^收集 ([\d,]+) 位年龄 60 岁以上的角色$/],
+  ['g_babies',/^收集 ([\d,]+) 位 12 岁以下的角色$/],['g_talents',/^收集 ([\d,]+) 种不同的天赋$/],['g_gifted',/^拥有 ([\d,]+) 张带 3 个以上天赋的卡$/],['g_genius',/^拥有 ([\d,]+) 个 SSR 以上的天赋$/],
   ['g_peak',/^拥有 ([\d,]+) 张单项属性达到 SSR 的卡$/],['g_hex',/^拥有 ([\d,]+) 张六项属性都不低于 60 的卡$/],['g_attr',/^拥有 ([\d,]+) 张(.+)达到 R 的卡$/],
   ['g_kinds',/^开过 ([\d,]+) 种卡包$/],['g_ten',/^开启 ([\d,]+) 个 10 张的卡包$/],['g_gold',/^开启 ([\d,]+) 个黄金包$/],['g_blue',/^开启 ([\d,]+) 个稀有类卡包$/],
   ['g_twin',/^([\d,]+) 次在一包里开出 2 张以上 SR$/],['g_hot',/^连续 ([\d,]+) 包都开出 R 以上$/],['g_dry',/^连续 ([\d,]+) 包只开出 N$/],['g_night',/^在凌晨 0–5 点开启 ([\d,]+) 包$/],
   ['g_dawn',/^在清晨 5–8 点开启 ([\d,]+) 包$/],['g_streak',/^连续 ([\d,]+) 天开包$/],['g_market',/^在市场领取 ([\d,]+) 包$/],['g_refresh',/^刷新货架 ([\d,]+) 次$/],
-  ['g_past',/^回忆起 ([\d,]+) 个前世$/],['g_namesake',/^找到 ([\d,]+) 个同名的人$/],['g_fav',/^收藏 ([\d,]+) 张卡$/],['g_shares',/^分享 ([\d,]+) 次卡片$/],['g_gifts',/^领取 ([\d,]+) 份礼物$/],
+  ['g_past',/^集齐 ([\d,]+) 位主角$/],['g_namesake',/^收集 ([\d,]+) 位配角$/],['g_fav',/^收藏 ([\d,]+) 张卡$/],['g_shares',/^分享 ([\d,]+) 次卡片$/],['g_gifts',/^领取 ([\d,]+) 份礼物$/],
   ['g_total',/^获得 ([\d,]+) 个奖杯$/],
   ['expGain',/^(.+) exp\+([\d,]+)$/],['pastOf',/^(.+)的前世是：$/],
   ['packN',/^(.+包) ([\d,]+)张$/],['rarePack',/^稀有(.+)包$/],['pack',/^(.+)包$/], // the generic ones last
@@ -6710,6 +6710,10 @@ renderChest();
 /* ---------- trophies: ladders of goals. Reaching a rung shows a banner; nothing to claim. ---------- */
 const TROPHY_GRADES=[['#f6f8fb','#8d98ac'],['#6aa8ff','#1d4fc0'],['#b98cff','#5a2ac0'],['#ffb347','#c96a08'],['#ffffff','#7a3fe0']]; // white, blue, purple, orange, rainbow
 const TROPHY_ERAS=COLLECTION_ERA_STARTS;
+// Map a series name to one of the themed pack categories, reusing the pack regexes.
+const ANIME_TYPE_PACKS=['heat','isekai','fantasy','daily','sport','mystery','idol'];
+const ANIME_TYPE_RE=ANIME_TYPE_PACKS.map(k=>[k,PACK_KINDS[k]?.theme?.series]).filter(([,re])=>re);
+const ANIME_TYPE_FOR=series=>ANIME_TYPE_RE.find(([,re])=>re.test(series))?.[0]||'';
 var trophyReady=false;
 const trophyFirstRun=!save.trophy||!save.trophy.n;
 {const old=save.trophy??{};save.trophy={seen:old.seen??{},n:old.n??old.legacy??{},kinds:old.kinds??[],day:old.day??''};}
@@ -6730,16 +6734,16 @@ const TROPHY_TRACKS=[
   {id:'ssr',name:'SSR',goal:n=>`拥有 ${n} 张 SSR`,steps:[[1,TB],[5,TP],[15,TO],[25,TX]],value:s=>s.tiers[3]},
   {id:'ur',name:'UR',goal:n=>`拥有 ${n} 张 UR`,steps:[[1,TP],[3,TO],[6,TX]],value:s=>s.tiers[4]},
   {id:'rainbow',name:'全家福',goal:n=>`集齐 ${n} 种稀有度`,steps:[[5,TP]],value:s=>s.tiers.filter(Boolean).length},
-  {id:'places',name:'环游',goal:n=>`收集 ${n} 个地区的人`,steps:[[20,TW],[40,TB],[55,TP],[63,TO],[66,TX]],value:s=>s.places},
-  {id:'home',name:'同乡会',goal:n=>`同一个地区收集 ${n} 人`,steps:[[30,TW],[100,TB],[250,TP],[450,TO],[500,TX]],value:s=>s.placeMax},
-  {id:'eras',name:'穿越',goal:n=>`五个时代各收集 ${n} 人`,steps:[[10,TW],[50,TB],[150,TP],[350,TO],[480,TX]],value:s=>s.eraMin},
-  {id:'old',name:'上古',goal:n=>`收集 ${n} 个公元前 5000 年以前出生的人`,steps:[[10,TW],[50,TB],[150,TP],[400,TO],[480,TX]],value:s=>s.old},
-  {id:'now',name:'同时代',goal:n=>`收集 ${n} 个 1950 年以后出生的人`,steps:[[10,TW],[40,TB],[120,TP],[300,TO],[350,TX]],value:s=>s.now},
-  {id:'roles',name:'百业',goal:n=>`收集 ${n} 种职业`,steps:[[40,TW],[80,TB],[110,TP],[135,TO],[145,TX]],value:s=>s.roles},
-  {id:'elders',name:'长寿',goal:n=>`收集 ${n} 位活过 80 岁的人`,steps:[[5,TW],[20,TB],[60,TP],[150,TO],[180,TX]],value:s=>s.elders},
-  {id:'century',name:'百岁',goal:n=>`收集 ${n} 位活过 100 岁的人`,steps:[[1,TP],[3,TO],[5,TX]],value:s=>s.century},
-  {id:'babies',name:'襁褓',goal:n=>`收集 ${n} 个不满 1 岁的人`,steps:[[30,TW],[150,TB],[500,TP],[1200,TO],[1500,TX]],value:s=>s.babies},
-  {id:'talents',name:'博学',goal:n=>`收集 ${n} 种不同的天赋`,steps:[[60,TW],[120,TB],[170,TP],[200,TO],[212,TX]],value:s=>s.talents},
+  {id:'places',name:'巡番',goal:n=>`收集 ${n} 部作品的角色`,steps:[[30,TW],[100,TB],[300,TP],[700,TO],[1100,TX]],value:s=>s.places},
+  {id:'home',name:'同番',goal:n=>`同一部作品收集 ${n} 人`,steps:[[5,TW],[12,TB],[20,TP],[28,TO],[34,TX]],value:s=>s.placeMax},
+  {id:'eras',name:'追番',goal:n=>`收集 ${n} 种作品类型的角色`,steps:[[2,TW],[3,TB],[4,TP],[6,TO],[7,TX]],value:s=>s.types},
+  {id:'old',name:'高人气',goal:n=>`收集 ${n} 张热度 5000 以上的卡`,steps:[[20,TW],[80,TB],[180,TP],[280,TO],[322,TX]],value:s=>s.fav5k},
+  {id:'now',name:'主角',goal:n=>`收集 ${n} 位主角`,steps:[[50,TW],[200,TB],[600,TP],[1200,TO],[1900,TX]],value:s=>s.leads},
+  {id:'roles',name:'百态',goal:n=>`收集 ${n} 种角色定位`,steps:[[2,TW],[3,TB],[4,TP],[5,TO],[6,TX]],value:s=>s.roles},
+  {id:'elders',name:'老将',goal:n=>`收集 ${n} 位年龄 40 岁以上的角色`,steps:[[5,TW],[15,TB],[30,TP],[45,TO],[52,TX]],value:s=>s.elders},
+  {id:'century',name:'资深',goal:n=>`收集 ${n} 位年龄 60 岁以上的角色`,steps:[[2,TW],[5,TB],[8,TP],[10,TO],[12,TX]],value:s=>s.century},
+  {id:'babies',name:'少年',goal:n=>`收集 ${n} 位 12 岁以下的角色`,steps:[[10,TW],[30,TB],[60,TP],[90,TO],[110,TX]],value:s=>s.babies},
+  {id:'talents',name:'博学',goal:n=>`收集 ${n} 种不同的天赋`,steps:[[5,TW],[8,TB],[12,TP],[15,TO],[18,TX]],value:s=>s.talents},
   {id:'gifted',name:'多才',goal:n=>`拥有 ${n} 张带 3 个以上天赋的卡`,steps:[[10,TW],[60,TB],[250,TP],[700,TO],[900,TX]],value:s=>s.gifted},
   {id:'genius',name:'天纵',goal:n=>`拥有 ${n} 个 SSR 以上的天赋`,steps:[[1,TB],[5,TP],[12,TO],[15,TX]],value:s=>s.genius},
   {id:'peak',name:'极致',goal:n=>`拥有 ${n} 张单项属性达到 SSR 的卡`,steps:[[1,TB],[10,TP],[40,TO],[60,TX]],value:s=>s.peak},
@@ -6758,14 +6762,14 @@ const TROPHY_TRACKS=[
   {id:'streak',name:'常来',goal:n=>`连续 ${n} 天开包`,steps:[[2,TW],[4,TB],[7,TP],[14,TO],[20,TX]],value:s=>tn('streak')},
   {id:'market',name:'常客',goal:n=>`在市场领取 ${n} 包`,steps:[[10,TW],[40,TB],[100,TP],[250,TO],[300,TX]],value:s=>tn('market')},
   {id:'refresh',retired:true,name:'挑剔',goal:n=>`刷新货架 ${n} 次`,steps:[[5,TW],[20,TB],[60,TP],[150,TO],[180,TX]],value:s=>tn('refresh')},
-  {id:'past',name:'前世',goal:n=>`回忆起 ${n} 个前世`,steps:[[1,TB],[5,TP],[15,TO],[24,TX]],value:s=>Object.keys(save.pastLives??{}).length},
-  {id:'namesake',name:'同名',goal:n=>`找到 ${n} 个同名的人`,steps:[[1,TB],[5,TP],[15,TO],[24,TX]],value:s=>Object.keys(save.nameOverrides??{}).length},
+  {id:'past',name:'主角团',goal:n=>`集齐 ${n} 位主角`,steps:[[50,TW],[200,TB],[600,TP],[1200,TO],[1900,TX]],value:s=>s.leads},
+  {id:'namesake',name:'配角团',goal:n=>`收集 ${n} 位配角`,steps:[[20,TW],[80,TB],[250,TP],[500,TO],[740,TX]],value:s=>s.supports},
   {id:'fav',name:'心头好',goal:n=>`收藏 ${n} 张卡`,steps:[[5,TW],[20,TB],[50,TP],[100,TO],[120,TX]],value:s=>save.favorites.length},
   {id:'shares',name:'分享',goal:n=>`分享 ${n} 次卡片`,steps:[[1,TW],[5,TB],[20,TP],[50,TO],[60,TX]],value:s=>tn('shares')},
   {id:'gifts',name:'礼物',goal:n=>`领取 ${n} 份礼物`,steps:[[1,TB],[5,TP],[15,TO],[24,TX]],value:s=>tn('gifts')},
   {id:'ads',retired:true,name:'支持',goal:n=>`${n} 次`,steps:[[3,TW],[10,TB],[30,TP],[80,TO],[120,TX]],value:s=>tn('ads')},
-  {id:'centuries',steps:[[10,TW],[40,TB],[120,TP],[300,TO],[500,TX]],value:s=>s.centuries},
-  {id:'silver',steps:[[1,TB],[3,TP],[8,TO],[16,TX]],value:s=>s.silver},
+  {id:'centuries',steps:[[20,TW],[100,TB],[400,TP],[1000,TO],[1500,TX]],value:s=>s.females},
+  {id:'silver',steps:[[5,TW],[20,TB],[60,TP],[100,TO],[123,TX]],value:s=>s.fav10k},
   {id:'total',name:'奖杯',goal:n=>`获得 ${n} 个奖杯`,steps:[[20,TW],[50,TB],[90,TP],[140,TO],[190,TX]],value:s=>s.total},
 ];
 const stepGoal=(track,k)=>track.steps[k][0],stepGrade=(track,k)=>k<0?-1:track.steps[k][1];
@@ -6773,10 +6777,11 @@ let trophyProgress=null;
 const centuryIndex=year=>Math.floor((year-1)/100);
 function trophyStats(){
   if(trophyProgress?.keys!==save.keys||trophyProgress.count>save.keys.length)trophyProgress={
-    keys:save.keys,count:0,places:new Map(),roles:new Set(),talents:new Set(),eras:[0,0,0,0,0],
-    s:{tiers:[0,0,0,0,0],attr:[0,0,0,0,0,0],famous:0,old:0,now:0,elders:0,century:0,babies:0,gifted:0,genius:0,peak:0,hex:0,centuries:0,silver:0,total:0},
+    keys:save.keys,count:0,places:new Map(),roles:new Set(),talents:new Set(),eras:[0,0,0,0,0],types:new Set(),
+    s:{tiers:[0,0,0,0,0],attr:[0,0,0,0,0,0],famous:0,old:0,now:0,elders:0,century:0,babies:0,gifted:0,genius:0,peak:0,hex:0,centuries:0,silver:0,total:0,
+       fav5k:0,fav10k:0,leads:0,supports:0,females:0,works:0,typeCount:0},
   };
-  const {s,places,roles,talents,eras}=trophyProgress;
+  const {s,places,roles,talents,eras,types}=trophyProgress;
   for(let i=trophyProgress.count;i<save.keys.length;i++){
     const key=save.keys[i];
     let m;
@@ -6786,6 +6791,7 @@ function trophyStats(){
         const attr=p.attributes.map(a=>a.tier),tags=p.tags.map(t=>[t.i,t.tier]);
         m={tier:p.tier,place:p.place,birth:p.birth,era:TROPHY_ERAS.filter(y=>p.birth>=y).length,
           life:p.life,age:p.age,role:p.role,hist:!!p.historical,attr,low:Math.min(...p.attributes.map(a=>a.score)),tags,
+          series:p.series||'',favourites:p.favourites||0,female:!!p.female,
           crossedCentury:centuryIndex(p.birth)!==centuryIndex(p.year),
           silver:p.age>=70*12&&tags.some(([,tier])=>tier>=3)};
       }
@@ -6798,9 +6804,16 @@ function trophyStats(){
     if(m.tags.length>=3)s.gifted++;for(const [i,t] of m.tags){talents.add(i);if(t>=3)s.genius++;}
     if(m.crossedCentury)s.centuries++;
     if(m.silver)s.silver++;
+    if(m.favourites>=5000)s.fav5k++;
+    if(m.favourites>=10000)s.fav10k++;
+    if(m.role==='主角')s.leads++;
+    if(m.role==='配角')s.supports++;
+    if(m.female)s.females++;
+    if(m.series){const type=ANIME_TYPE_FOR(m.series);if(type)types.add(type);}
   }
   trophyProgress.count=save.keys.length;
   s.places=places.size;s.placeMax=Math.max(0,...places.values());s.eraMin=Math.min(...eras);s.roles=roles.size;s.talents=talents.size;
+  s.types=types.size;
   return s;
 }
 function trophyStates(){

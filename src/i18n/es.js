@@ -575,12 +575,12 @@ I18N.es.ui={
       "Se detiene tras la próxima carta"
     ],
     "centuries": [
-      "Entre siglos",
-      "Reúne {n} cartas de personas que ya habían vivido un cambio de siglo"
+      "Heroines",
+      "Collect {n} female characters"
     ],
     "silver": [
-      "Leyendas de plata",
-      "Reúne {n} cartas de personas de 70 años o más con un talento SSR o superior"
+      "Fan Favorite",
+      "Collect {n} cards with 10000+ popularity"
     ]
   },
   "binderSort": [

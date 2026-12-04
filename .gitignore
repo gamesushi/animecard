@@ -10,3 +10,4 @@ Thumbs.db
 *.log
 100bcards-save-*.json
 100bcards-save-*.txt
+.vercel

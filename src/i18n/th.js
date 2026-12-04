@@ -575,12 +575,12 @@ I18N.th.ui={
       "หยุดหลังการ์ดใบถัดไป"
     ],
     "centuries": [
-      "ข้ามศตวรรษ",
-      "สะสมการ์ดคนที่มีชีวิตผ่านการเปลี่ยนศตวรรษแล้ว {n} ใบ"
+      "Heroines",
+      "Collect {n} female characters"
     ],
     "silver": [
-      "ตำนานผมเงิน",
-      "สะสมการ์ดคนอายุ 70 ปีขึ้นไปที่มีพรสวรรค์ระดับ SSR ขึ้นไป {n} ใบ"
+      "Fan Favorite",
+      "Collect {n} cards with 10000+ popularity"
     ]
   },
   "binderSort": [

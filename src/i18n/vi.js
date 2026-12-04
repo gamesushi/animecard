@@ -575,12 +575,12 @@ I18N.vi.ui={
       "Dừng sau lá tiếp theo"
     ],
     "centuries": [
-      "Qua Hai Thế Kỷ",
-      "Sưu tầm {n} lá của những người đã sống sang thế kỷ mới khi được rút"
+      "Heroines",
+      "Collect {n} female characters"
     ],
     "silver": [
-      "Huyền Thoại Tóc Bạc",
-      "Sưu tầm {n} lá từ 70 tuổi trở lên có tài năng từ SSR"
+      "Fan Favorite",
+      "Collect {n} cards with 10000+ popularity"
     ]
   },
   "binderSort": [

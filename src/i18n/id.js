@@ -575,12 +575,12 @@ I18N.id.ui={
       "Berhenti setelah kartu berikutnya"
     ],
     "centuries": [
-      "Melintasi Abad",
-      "Kumpulkan {n} kartu orang yang sudah melewati pergantian abad"
+      "Heroines",
+      "Collect {n} female characters"
     ],
     "silver": [
-      "Legenda Usia Senja",
-      "Kumpulkan {n} kartu orang berusia 70 ke atas dengan bakat SSR ke atas"
+      "Fan Favorite",
+      "Collect {n} cards with 10000+ popularity"
     ]
   },
   "binderSort": [

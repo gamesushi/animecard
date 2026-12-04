@@ -575,12 +575,12 @@ I18N.ru.ui={
       "Стоп после следующей карты"
     ],
     "centuries": [
-      "На стыке веков",
-      "Соберите {n} карт людей, уже переживших смену века"
+      "Heroines",
+      "Collect {n} female characters"
     ],
     "silver": [
-      "Седые легенды",
-      "Соберите {n} карт людей от 70 лет с талантом SSR или выше"
+      "Fan Favorite",
+      "Collect {n} cards with 10000+ popularity"
     ]
   },
   "binderSort": [

@@ -575,12 +575,12 @@ I18N.ko.ui={
       "다음 카드에서 중지"
     ],
     "centuries": [
-      "세기를 넘어",
-      "뽑은 시점에 이미 세기를 건넌 인물 카드 {n}장 수집"
+      "Heroines",
+      "Collect {n} female characters"
     ],
     "silver": [
-      "황혼의 전설",
-      "70세 이상이며 SSR 이상 재능이 있는 카드 {n}장 수집"
+      "Fan Favorite",
+      "Collect {n} cards with 10000+ popularity"
     ]
   },
   "binderSort": [

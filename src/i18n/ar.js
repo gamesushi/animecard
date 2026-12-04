@@ -575,12 +575,12 @@ I18N.ar.ui={
       "يتوقف بعد البطاقة التالية"
     ],
     "centuries": [
-      "عبر القرون",
-      "اجمع {n} بطاقات لأشخاص شهدوا بداية قرن جديد قبل سحب بطاقاتهم"
+      "Heroines",
+      "Collect {n} female characters"
     ],
     "silver": [
-      "أساطير الشيب",
-      "اجمع {n} بطاقات لأشخاص بعمر 70 فأكثر وبموهبة SSR فأعلى"
+      "Fan Favorite",
+      "Collect {n} cards with 10000+ popularity"
     ]
   },
   "binderSort": [

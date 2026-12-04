@@ -575,12 +575,12 @@ I18N.it.ui={
       "Stop dopo la prossima carta"
     ],
     "centuries": [
-      "A cavallo dei secoli",
-      "Colleziona {n} carte di persone che avevano già vissuto un cambio di secolo"
+      "Heroines",
+      "Collect {n} female characters"
     ],
     "silver": [
-      "Leggende d’argento",
-      "Colleziona {n} carte di persone di almeno 70 anni con un talento almeno SSR"
+      "Fan Favorite",
+      "Collect {n} cards with 10000+ popularity"
     ]
   },
   "binderSort": [

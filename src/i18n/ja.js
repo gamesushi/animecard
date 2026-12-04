@@ -575,12 +575,12 @@ I18N.ja.ui={
       "次のカードで停止"
     ],
     "centuries": [
-      "世紀を越えて",
-      "引いた時点で世紀をまたいで生きたカードを {n} 枚集める"
+      "Heroines",
+      "Collect {n} female characters"
     ],
     "silver": [
-      "シルバーの伝説",
-      "70歳以上で SSR 以上の才能を持つカードを {n} 枚集める"
+      "Fan Favorite",
+      "Collect {n} cards with 10000+ popularity"
     ]
   },
   "binderSort": [

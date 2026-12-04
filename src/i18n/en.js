@@ -27,23 +27,23 @@ I18N.en={ready:true,words:{
   '基础包':'Basic Pack','黄金包':'Gold Pack','稀有包':'Rare Pack','超稀有包':'Super Rare Pack','超大稀有包':'Mega Rare Pack','前世回忆包':'Past Life Pack','同名之缘包':'Namesake Pack',
   '热血包':'Action Pack','稀有热血包':'Rare Action Pack','异世界包':'Isekai Pack','稀有异世界包':'Rare Isekai Pack','奇幻包':'Fantasy Pack','稀有奇幻包':'Rare Fantasy Pack','日常包':'Slice of Life Pack','稀有日常包':'Rare Slice of Life Pack','竞技包':'Sports Pack','稀有竞技包':'Rare Sports Pack','悬疑包':'Mystery Pack','稀有悬疑包':'Rare Mystery Pack','偶像包':'Idol Pack','稀有偶像包':'Rare Idol Pack','女主包':'Heroine Pack','稀有女主包':'Rare Heroine Pack','男主包':'Hero Pack','稀有男主包':'Rare Hero Pack','配角包':'Supporting Pack','稀有配角包':'Rare Supporting Pack','人气热血包':'Popular Action Pack','人气异世界包':'Popular Isekai Pack','人气女主包':'Popular Heroine Pack','人气主角包':'Popular Lead Pack','黄金人气包':'Gold Favourites Pack','经典主角包':'Classic Lead Pack','经典配角包':'Classic Supporting Pack',
   // trophies
-  '开包':'Opener','全家福':'Full House','环游':'Globetrotter','同乡会':'Hometown','穿越':'Time Traveler','上古':'Deep Past','同时代':'Contemporaries','百业':'All Trades',
-  '长寿':'Long Lives','百岁':'Centenarians','襁褓':'Cradle','博学':'Polymath','多才':'Many Gifts','天纵':'Born Genius','极致':'Peak','六边形':'All-Rounder',
+  '开包':'Opener','全家福':'Full House','巡番':'Series Hunter','同番':'Same Series','追番':'Genre Hunter','高人气':'High Popularity','主角':'Protagonist','百态':'Role Variety',
+  '老将':'Veterans','资深':'Seniors','少年':'Youngsters','博学':'Polymath','多才':'Many Gifts','天纵':'Born Genius','极致':'Peak','六边形':'All-Rounder',
   '强健':'Strong','聪慧':'Brilliant','喜乐':'Joyful','闻名':'Famous','俊美':'Good-looking','尝鲜':'Taster','豪气':'High Roller','淘金':'Gold Digger','识货':'Connoisseur',
-  '双喜':'Double Luck','欧气':'Hot Streak','非酋':'Cold Streak','夜猫子':'Night Owl','早起':'Early Bird','常来':'Regular','常客':'Shopper','挑剔':'Picky','前世':'Past Lives','同名':'Namesakes',
+  '双喜':'Double Luck','欧气':'Hot Streak','非酋':'Cold Streak','夜猫子':'Night Owl','早起':'Early Bird','常来':'Regular','常客':'Shopper','挑剔':'Picky','主角团':'Lead Cast','配角团':'Supporting Cast',
   '心头好':'Favorites','支持':'Supporter',
 },pats:{
   lv:'Lv $1',lvSplash:'Lv $1',pts:'$1 pts',cards:'$1 cards',times:'×$1',countX:'×$1',packN:'$1 · $2 cards',rarePack:'Rare $1 Pack',pack:'$1 Pack',
   bornDBC:(y,m,d)=>`Born ${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m-1]} ${d}, ${y} BC`,bornD:(y,m,d)=>`Born ${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m-1]} ${d}, ${y}`,yearAD:'$1',yearsM:'y $1 mo',quote:'“$1”',rankOf:'#$1 of $2',rankN:'#$1',peopleN:'$1 people',beyond:'Above $1% of humans.',tooEarly:'$1 only appears around $2.',
   bornBC:'Born $1 BC',bornMBC:(y,m)=>`Born ${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m-1]} ${y} BC`,bornM:(y,m)=>`Born ${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m-1]} ${y}`,born:'Born $1',topOf:n=>`Top 1 in ${Number(n).toLocaleString('en')} of humanity`,yearBC:'$1 BC',year:'$1',ageY:'Age $1',ageYM:'$1 y $2 mo',ageM:'$1 mo',yearsMonths:'y $1 mo',
   collected:'$1 cards · $2 favorites',rankAria:'$1 $2, see card rank',attrAria:(a,n,r,p)=>`${a}, ${n} pts${r?', '+r:''}, above ${p}% of humans, see rank`,shelfReset:'Shelf resets',
-  g_open:'Open $1 packs',g_cards:'Own $1 cards',g_level:'Reach level $1',g_tier:'Own $1 $2 cards',g_rainbow:'Collect all $1 rarities',g_places:'People from $1 places',g_home:'$1 people from one place',
-  g_eras:'$1 people from each of five eras',g_old:'$1 people born before 5000 BC',g_now:'$1 people born after 1950',g_roles:'$1 different jobs',g_elders:'$1 people who lived past 80',
-  g_century:'$1 people who lived past 100',g_babies:'$1 people under 1 year old',g_talents:'$1 different talents',g_gifted:'$1 cards with 3+ talents',g_genius:'$1 talents of SSR or above',
+  g_open:'Open $1 packs',g_cards:'Own $1 cards',g_level:'Reach level $1',g_tier:'Own $1 $2 cards',g_rainbow:'Collect all $1 rarities',g_places:'Characters from $1 series',g_home:'$1 characters from one series',
+  g_eras:'Characters from $1 genres',g_old:'$1 cards with 5000+ popularity',g_now:'$1 protagonists',g_roles:'$1 different character roles',g_elders:'$1 characters aged 40+',
+  g_century:'$1 characters aged 60+',g_babies:'$1 characters under 12',g_talents:'$1 different talents',g_gifted:'$1 cards with 3+ talents',g_genius:'$1 talents of SSR or above',
   g_peak:'$1 cards with an SSR attribute',g_hex:'$1 cards with all six attributes 60+',g_attr:'$1 cards with $2 at R',g_kinds:'Open $1 kinds of packs',g_ten:'Open $1 ten-card packs',
   g_gold:'Open $1 Gold Packs',g_blue:'Open $1 rare-type packs',g_twin:'2+ SR in one pack, $1 times',g_hot:'R or better in $1 packs in a row',g_dry:'Only N in $1 packs in a row',
   g_night:'Open $1 packs between 0 and 5 am',g_dawn:'Open $1 packs between 5 and 8 am',g_streak:'Open packs $1 days in a row',g_market:'Claim $1 packs at the Market',g_refresh:'Refresh the shelf $1 times',
-  g_past:'Recall $1 past lives',g_namesake:'Find $1 namesakes',g_fav:'Favorite $1 cards',g_shares:'Share $1 cards',g_gifts:'Claim $1 gifts',g_total:'Earn $1 trophies',expGain:'$1 exp+$2',pastOf:'$1 in a past life:',
+  g_past:'Collect $1 protagonists',g_namesake:'Collect $1 supporting characters',g_fav:'Favorite $1 cards',g_shares:'Share $1 cards',g_gifts:'Claim $1 gifts',g_total:'Earn $1 trophies',expGain:'$1 exp+$2',pastOf:'$1 in a past life:',
 }};
 
 // singular after a lone 1: "1 card", "1 pack"
@@ -320,12 +320,12 @@ I18N.en.ui={
       "Stopping after the next card"
     ],
     "centuries": [
-      "Across Centuries",
-      "Collect {n} cards of people who had already lived into a new century"
+      "Heroines",
+      "Collect {n} female characters"
     ],
     "silver": [
-      "Silver Legends",
-      "Collect {n} cards aged 70+ with an SSR+ talent"
+      "Fan Favorite",
+      "Collect {n} cards with 10000+ popularity"
     ]
   },
   "binderSort": [

@@ -575,12 +575,12 @@ I18N.hi.ui={
       "अगले कार्ड के बाद रुकेगा"
     ],
     "centuries": [
-      "सदी के उस पार",
-      "ऐसे लोगों के {n} कार्ड जुटाएँ जो कार्ड मिलने तक नई सदी देख चुके थे"
+      "Heroines",
+      "Collect {n} female characters"
     ],
     "silver": [
-      "सफ़ेद बालों की किंवदंतियाँ",
-      "70 या उससे अधिक उम्र और SSR या उससे ऊपर की प्रतिभा वाले {n} कार्ड जुटाएँ"
+      "Fan Favorite",
+      "Collect {n} cards with 10000+ popularity"
     ]
   },
   "binderSort": [

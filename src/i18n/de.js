@@ -575,12 +575,12 @@ I18N.de.ui={
       "Stopp nach der nächsten Karte"
     ],
     "centuries": [
-      "Über zwei Jahrhunderte",
-      "Sammle {n} Karten von Menschen, die beim Ziehen schon einen Jahrhundertwechsel erlebt hatten"
+      "Heroines",
+      "Collect {n} female characters"
     ],
     "silver": [
-      "Silberne Legenden",
-      "Sammle {n} Karten von Menschen ab 70 mit einem Talent ab SSR"
+      "Fan Favorite",
+      "Collect {n} cards with 10000+ popularity"
     ]
   },
   "binderSort": [

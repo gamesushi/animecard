@@ -575,12 +575,12 @@ I18N.fr.ui={
       "Arrêt après la prochaine carte"
     ],
     "centuries": [
-      "D’un siècle à l’autre",
-      "Réunis {n} cartes de personnes ayant déjà vécu un changement de siècle"
+      "Heroines",
+      "Collect {n} female characters"
     ],
     "silver": [
-      "Légendes aux cheveux blancs",
-      "Réunis {n} cartes de personnes de 70 ans ou plus avec un talent SSR ou plus"
+      "Fan Favorite",
+      "Collect {n} cards with 10000+ popularity"
     ]
   },
   "binderSort": [

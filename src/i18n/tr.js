@@ -575,12 +575,12 @@ I18N.tr.ui={
       "Sonraki karttan sonra duracak"
     ],
     "centuries": [
-      "Yüzyıllar Arasında",
-      "Kartı çekildiğinde bir yüzyıl geçişi yaşamış kişilere ait {n} kart topla"
+      "Heroines",
+      "Collect {n} female characters"
     ],
     "silver": [
-      "Gümüş Saçlı Efsaneler",
-      "70 yaş ve üzeri, SSR veya üstü yeteneği olan {n} kart topla"
+      "Fan Favorite",
+      "Collect {n} cards with 10000+ popularity"
     ]
   },
   "binderSort": [
