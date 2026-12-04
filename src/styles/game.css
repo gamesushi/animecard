@@ -595,6 +595,7 @@ dialog::backdrop{background:#1a141f73}
 .offer:nth-child(even) .offer-pack{transform:none}
 
 .thumb canvas,.portrait canvas{image-rendering:crisp-edges;image-rendering:pixelated}
+.thumb canvas.anime-photo,.portrait canvas.anime-photo{image-rendering:auto;object-fit:cover;background:#1a1730}
 
 /* market v2: free daily pack on top, three offers per row */
 .market h2{margin-bottom:12px}

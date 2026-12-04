@@ -1,6 +1,7 @@
 export function register(I18N, WISH_CALLS) {
 I18N.en={ready:true,words:{
   '1000亿':'1 in\u00a0','分之一':'100 Billion','1000亿分之一':'1 in 100 Billion','从地球历史上的所有人类中抽一个！':'Draw one of every human who ever lived!',
+  '动漫':'Anime','抽卡':'Cards','动漫抽卡':'Anime Cards','从热门动漫角色里抽一张！':'Draw a character from popular anime!',
   '图鉴':'Collection','奖杯':'Trophies','市场':'Market','礼物':'Gifts','已开启':'Opened','包':'packs',
   '返回':'Back','返回开包':'Back','返回图鉴':'Collection','分享':'Share','下一包':'Next pack','下一张':'Next card','刷新':'Refresh',
   '全部':'All','已收藏':'Favorites','收藏':'Favorite','取消收藏':'Unfavorite','升级':'Level up','游戏菜单':'Game menu','关闭音效':'Sound off','开启音效':'Sound on',

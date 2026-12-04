@@ -7,6 +7,7 @@ import { CHIANG_ID, BUFFETT_ID } from './game/constants.js';
 import { HISTORICAL_ROWS_ALL, RETIRED_HISTORICAL_IDS, HISTORICAL_FAME_ORDER_ALL, HISTORICAL_OCCUPATION_NAMES, HISTORICAL_OCCUPATION_CODES_ALL, HISTORICAL_OCCUPATIONS, HISTORICAL_PROFILES, HISTORICAL_TALENT_FIXES, HISTORICAL_WISH_FIXES, HISTORICAL_WISH_REPLACEMENTS, HISTORICAL_EDITORIAL_TALENTS } from './data/history.js';
 import { NL_TOK, NL_HAN, NL_LOCAL, NL_EARLY, S2T, S2T_PHRASES, S2T_NAME } from './data/names.js';
 import { BIRTH_ANCHORS, FAMOUS_MERIT_BY_NAME, ATTRIBUTE_QUANTILES, LONGEVITY_IDS, REGIONAL_RESERVES } from './data/generation.js';
+import { ANIME_CHARACTERS } from './data/anime.js';
 import { createLanguageLoader } from './i18n/loader.js';
 import { createSaveStorage } from './game/save-storage.js';
 import { encodeArchive, decodeArchive, ARCHIVE_FORMAT, ARCHIVE_VERSION } from './game/archive-code.js';
@@ -1022,6 +1023,7 @@ function drawPerson(id=drawId()){return drawSnapshot(identityOf(id));}
 const personKey=p=>p.id+':'+p.age;
 function loadPerson(key){
   const [id,age]=key.split(':').map(Number);
+  if(ANIME_BY_ID.has(id))return buildAnimePerson(ANIME_BY_ID.get(id),age);
   const identity=identityOf(id);
   return snapshot(identity,clamp(age,0,identity.maxAge));
 }
@@ -2247,6 +2249,13 @@ function pxTick(){
   if(!pxLive.size){clearInterval(pxTimer);pxTimer=0;}
 }
 function portrait(canvas,p){
+  if(p.anime){
+    pxLive.delete(canvas);
+    canvas.classList.add('anime-photo');
+    paintAnimePortrait(canvas,p);
+    return;
+  }
+  canvas.classList.remove('anime-photo');
   const key=`${p.id}:${p.age}`;let scene=portraitCache.get(key);
   if(!scene){scene=pxBuild(p);cachePut(portraitCache,key,scene,mobileRender?48:120);}
   pxPaint(canvas,scene,performance.now()/1000);
@@ -3806,6 +3815,95 @@ function normalizeSave(raw){
   }
   return {keys,favorites,wishHistory,cardWishes,pending,draws:Number.isSafeInteger(raw.draws)&&raw.draws>=0?raw.draws:0,sound:raw.sound!==false,guideSeen:raw.guideSeen===true,drama,packs,currentPack,market,gifted,pastLives,nameOverrides,freeUsed,giftDay,trophy,level,parked,baseLimited:true,chests:Number.isSafeInteger(raw.chests)&&raw.chests>=0?raw.chests:0,pity:readPity(raw.pity,.8,keys),pitySR:readPity(raw.pitySR,.5,keys),urPity};
 }
+const ANIME_BY_ID=new Map(ANIME_CHARACTERS.map(card=>[card.id,card]));
+const ANIME_POOLS=ANIME_CHARACTERS.reduce((pools,card)=>{pools[card.tier].push(card);return pools;},[[],[],[],[],[]]);
+const ANIME_WISHES=[
+  '想把这次没说完的话告诉重要的人',
+  '希望同伴都能平安',
+  '想再和大家吃一顿热的',
+  '希望下一次出手时不要再犹豫',
+  '想把一直练的那一招用出来',
+  '希望自己的选择没有拖累别人',
+  '想再看一次熟悉的那条街',
+  '希望还能见到那个人',
+  '想把肩膀上的担子先放下一会儿',
+  '希望明天的战斗能按自己的节奏来',
+];
+const ANIME_TALENTS=['口才','领导力','感染力','冷静','胆量','毅力','专注力','反应速度','身体协调','同理心','说服力','幽默感','好胜心','抗压力','细心','乐观','适应力','条理性'];
+const ANIME_SCORE=[[35,92],[100,118],[120,138],[140,158],[160,186]];
+function animeRng(seed){
+  let state=seed>>>0;
+  return ()=>{
+    state=state+0x6D2B79F5|0;
+    let value=Math.imul(state^state>>>15,1|state);
+    value=value+Math.imul(value^value>>>7,61|value)^value;
+    return ((value^value>>>14)>>>0)/4294967296;
+  };
+}
+function buildAnimePerson(card,ageMonths){
+  const rng=animeRng(card.id);
+  const [low,high]=ANIME_SCORE[card.tier];
+  const score=low+Math.floor(rng()*(high-low+1));
+  const spike=Math.floor(rng()*ATTRIBUTES.length);
+  const attributes=ATTRIBUTES.map((attribute,index)=>{
+    const stat=Math.round(low*.55+rng()*(high-low*.4)+(index===spike?22:0));
+    const value=Math.max(8,Math.min(190,stat));
+    const rank=rankForScore(value);
+    return {name:attribute.name,score:value,rank,scoreRank:rank,tier:tierForRank(rank)};
+  });
+  const count=[1,2,3,5,7][card.tier];
+  const tags=[];
+  const used=new Set();
+  let guard=0;
+  while(tags.length<count&&guard++<40){
+    const name=ANIME_TALENTS[Math.floor(rng()*ANIME_TALENTS.length)];
+    const index=ABILITY_INDEX_BY_NAME.get(name);
+    if(index==null||used.has(index))continue;
+    used.add(index);
+    const tier=card.tier?Math.max(1,Math.min(card.tier,1+Math.floor(rng()*card.tier))):0;
+    tags.push({i:index,rank:1,tier});
+  }
+  const years=card.age??16+Math.floor(rng()*10);
+  const age=Number.isInteger(ageMonths)?ageMonths:years*12;
+  return {
+    id:card.id,anime:true,name:card.name,latin:card.latin,series:card.series,image:card.image,
+    female:!!card.female,sex:card.sex||(card.female?'女':'男'),role:card.part||'角色',favourites:card.favourites,
+    age,life:null,remaining:null,maxAge:age,birth:2000,month:0,year:2000,region:'东亚',
+    nation:card.series,place:card.series,era:'现代',profile:'japan',
+    wish:ANIME_WISHES[card.id%ANIME_WISHES.length],wishId:0,wishKind:'famous',
+    attributes,tags,score,tier:card.tier,x:1,art:'modern',
+  };
+}
+function drawAnimeCard(tier,owned){
+  const pool=ANIME_POOLS[tier]||[];
+  const open=pool.filter(card=>!owned.has(card.id));
+  const source=open.length?open:pool;
+  if(!source.length)return null;
+  return buildAnimePerson(source[Math.floor(Math.random()*source.length)]);
+}
+const animePhotos=new Map();
+function paintAnimePortrait(canvas,person){
+  const context=canvas.getContext('2d');
+  const paint=image=>{
+    const width=canvas.width,height=canvas.height;
+    const scale=Math.max(width/image.naturalWidth,height/image.naturalHeight);
+    const drawnWidth=image.naturalWidth*scale,drawnHeight=image.naturalHeight*scale;
+    context.clearRect(0,0,width,height);
+    context.drawImage(image,(width-drawnWidth)/2,(height-drawnHeight)/2,drawnWidth,drawnHeight);
+  };
+  const cached=animePhotos.get(person.image);
+  if(cached?.complete&&cached.naturalWidth){paint(cached);return;}
+  context.fillStyle='#1a1730';
+  context.fillRect(0,0,canvas.width,canvas.height);
+  if(cached)return;
+  const image=new Image();
+  animePhotos.set(person.image,image);
+  image.onload=()=>{
+    if(canvas.isConnected)paintAnimePortrait(canvas,person);
+  };
+  image.onerror=()=>animePhotos.delete(person.image);
+  image.src=person.image;
+}
 const saveStorage=createSaveStorage(STORE,normalizeSave,freshSave);
 let save=saveStorage.load();
 storageIssue=saveStorage.blocked?'read':false;
@@ -3985,10 +4083,10 @@ async function setLang(code,save=true){
   domI18n.restore(document.body);
   LANG=code;document.documentElement.lang=code;
   const heading=byId('gameTitle');
-  domI18n.text(heading.firstElementChild,tr('1000亿'));
-  heading.lastChild.nodeValue=tr('分之一');
-  domI18n.text(byId('gameTagline'),tr('从地球历史上的所有人类中抽一个！'));
-  document.title=tr('1000亿分之一');
+  domI18n.text(heading.firstElementChild,tr('动漫'));
+  heading.lastChild.nodeValue=tr('抽卡');
+  domI18n.text(byId('gameTagline'),tr('从热门动漫角色里抽一张！'));
+  document.title=tr('动漫抽卡');
   if(save)try{localStorage.setItem(LANG_KEY,code);}catch{}
   domI18n.translate(document.body);
   document.dispatchEvent(new Event('langchange'));
@@ -4316,6 +4414,7 @@ function formatRemaining(months){
 const htmlEscapes={'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'};
 const safe=value=>String(value).replace(/[&<>"]/g,ch=>htmlEscapes[ch]);
 function birthplaceMarkup(p){
+  if(p.anime)return `<bdi>${safe(p.series)}</bdi>`;
   return `<bdi>出生于${safe(p.nation||p.place)}</bdi>`;
 }
 function birthLabel(p){
@@ -4525,6 +4624,7 @@ function allTags(){
 const UR_MOTES=Array.from({length:16},(_,i)=>{const r=randomFor(77+i,0x51);return `<i class="${r()<.35?'star':''}" style="--x:${(4+r()*92).toFixed(1)}%;--d:${(5+r()*5).toFixed(2)}s;--t:${(-r()*10).toFixed(2)}s;--s:${(.6+r()*.9).toFixed(2)};--h:${Math.floor(r()*360)}deg;--w:${((r()-.5)*24).toFixed(1)}px"></i>`;}).join('');
 // famous people keep their own name outside Chinese
 function nameOf(p){
+  if(p.anime)return LANG.startsWith('zh')?p.name:(p.latin||p.name);
   if((LANG==='zh'||LANG==='zh-Hant')&&p.profile==='japan'&&!p.historical&&p.name!==save.nameOverrides?.[personKey(p)]){
     const [given,family]=p.name.split('·');
     if(family)return family+given;
@@ -4545,16 +4645,20 @@ function renderPerson(p,source,animate=false,cue=null){
   const lifeTier=lifespanTier(p.life);
   const lifeRarity=RARITIES[lifeTier].key;
   const ageApprox='';
-  const origin=birthplaceMarkup(p)+(p.era?` · <span>${safe(p.era)}</span>`:'');
+  const origin=p.anime?`<bdi>${safe(p.series)}</bdi>`:birthplaceMarkup(p)+(p.era?` · <span>${safe(p.era)}</span>`:'');
   const role=p.role?' · '+safe(p.role):'';
   const grade=RARITIES[p.tier].key;
+  const identityLine=p.anime
+    ? `<p class="origin"><span>${safe(p.series)}</span><br>${safe(p.sex|| (p.female?'女':'男'))}${role}</p>
+    <dl class="life"><div><dt>登场</dt><dd>${p.age?formatAge(p.age):'未详'}</dd></div><div><dt>热度</dt><dd><strong>${number(p.favourites||0)}</strong></dd></div><div><dt>定位</dt><dd>${safe(p.role||'角色')}</dd></div></dl>`
+    : `<p class="origin"><span>${birthLabel(p)}出生</span> · ${origin}<br>${calendar(p.year)} · ${p.female?'女':'男'}${role}</p>
+    <dl class="life"><div><dt>抽到时</dt><dd>${formatAge(p.age)}</dd></div><div><dt>还能活</dt><dd>${lifeKnown?ageApprox+formatRemaining(p.remaining):'—'}</dd></div><div class="life-span ${lifeTier?'rare-life '+lifeRarity:''}"><dt><button type="button" class="life-rank-trigger" data-life-rank aria-label="一生寿命，查看寿命排名">一生寿命${badge(lifeTier)}</button></dt><dd>${lifeKnown?ageApprox+formatAge(p.life):'未详'}</dd></div></dl>
+    ${lifeKnown?`<div class="life-line ${lifeTier?lifeRarity:''}" role="progressbar" aria-label="已度过的寿命" aria-valuenow="${Math.round(100*p.age/p.life)}"><i style="width:${(100*p.age/p.life).toFixed(2)}%"></i></div>`: ''}`;
   cardStage.className='card-stage '+grade+(reveal?'':' lit')+(quick?' batch-rarity':'');
   card.className=`card rarity-frame ${grade}${reveal?' hold':''}${quick?' batch-flip':''}`;
   renderCardStack(source==='home'&&revealTotal>1?revealTotal:0,reveal);
   domI18n.html(card,`<div class="card-body">${[1,2,3].map(z=>`<i class="edge" style="--z:-${z}px"></i>`).join('')}${reveal&&p.tier?'<div class="card-back" aria-hidden="true"></div>':''}<div class="card-inner">${reveal&&p.tier===4?'<div class="foil-skin" aria-hidden="true"><i></i></div>':''}${p.tier===3?`<div class="twinkles" aria-hidden="true">${'<i></i>'.repeat(11)}</div>`:''}${p.tier===4?`<div class="ur-motes" aria-hidden="true">${UR_MOTES}</div>`:''}<div class="portrait"><canvas width="672" height="352" aria-hidden="true"></canvas><div class="portrait-meta">${serial(p)}</div></div>
-    <div class="record"><div class="record-content"><div class="name-row"><span class="rarity name-grade ${grade}">${grade}</span><h2 id="personName" tabindex="-1">${safe(nameOf(p))}</h2><span class="card-score" aria-label="${p.score} 分">${p.score}</span></div><p class="origin"><span>${birthLabel(p)}出生</span> · ${origin}<br>${calendar(p.year)} · ${p.female?'女':'男'}${role}</p>
-    <dl class="life"><div><dt>抽到时</dt><dd>${formatAge(p.age)}</dd></div><div><dt>还能活</dt><dd>${lifeKnown?ageApprox+formatRemaining(p.remaining):'—'}</dd></div><div class="life-span ${lifeTier?'rare-life '+lifeRarity:''}"><dt><button type="button" class="life-rank-trigger" data-life-rank aria-label="一生寿命，查看寿命排名">一生寿命${badge(lifeTier)}</button></dt><dd>${lifeKnown?ageApprox+formatAge(p.life):'未详'}</dd></div></dl>
-    ${lifeKnown?`<div class="life-line ${lifeTier?lifeRarity:''}" role="progressbar" aria-label="已度过的寿命" aria-valuenow="${Math.round(100*p.age/p.life)}"><i style="width:${(100*p.age/p.life).toFixed(2)}%"></i></div>`: ''}
+    <div class="record"><div class="record-content"><div class="name-row"><span class="rarity name-grade ${grade}">${grade}</span><h2 id="personName" tabindex="-1">${safe(nameOf(p))}</h2><span class="card-score" aria-label="${p.score} 分">${p.score}</span></div>${identityLine}
     ${p.wish?`<p class="wish"><b>此时的愿望</b>「${safe(p.wish)}」</p>`:''}
     ${radarMarkup(p.attributes)}
     <div class="tags-heading"><strong>天赋</strong></div>${tags?`<div class="tag-row${shown===2?' two':''}">${tags}</div>`:`<p class="no-rare">无</p>`}</div></div></div></div>`);
@@ -4756,28 +4860,17 @@ function pityAfterPack(people){
 }
 function drawFromPack(key,state=save.drama,lv=save.level.lv){
   const kind=packKind(key);
-  if(kind.famous)return {person:drawFamousPack(kind),queue:state.queue.slice()};
-  const baseWeights=pityWeights(kind.weights),weights=urPityWeights(baseWeights,lv);
-  const keepUR=weights!==baseWeights;
-  if(kind.filter)return {person:availableWish(drawFiltered(kind,weights,lv,keepUR),new Set(save.wishHistory)),queue:state.queue.slice()};
-  const recentNames=new Set(save.keys.slice(-99).map(item=>identityOf(Number(item.split(':')[0])).name));
-  if(!save.draws&&!save.keys.length){ // a new player's very first card is always an N
-    for(let i=0;i<12;i++){const first=drawDramaticPack(state,save.wishHistory,[1,0,0,0,0],recentNames,new Set(),kind.groups);if(first.person.tier===0)return first;}
+  const baseWeights=pityWeights(kind.weights?.length?kind.weights:[0,0,20,50,30]);
+  const weights=urPityWeights(baseWeights,lv);
+  const owned=new Set(save.keys.map(item=>Number(item.split(':')[0])));
+  let tier=rollCardTier(weights);
+  let person=null;
+  for(let step=0;step<5&&!person;step++){
+    person=drawAnimeCard(tier,owned);
+    if(!person)tier=Math.max(0,tier-1);
   }
-  const got=drawDramaticPack(state,save.wishHistory,weights,recentNames,ownedHistoricalStages(save.keys),kind.groups,keepUR);
-  // Keep the prehistoric look-alikes as occasional SSR cards.
-  const lookAlikeChance=weights[3]>0?.05*Math.min(1,weights[4]/weights[3]):0;
-  if(got.person.tier===3&&Math.random()<lookAlikeChance){
-    const choices=[];
-    for(const id of [1635859085,4469487301]){
-      for(let n=0;n<8;n++){
-        const person=drawPerson(id);
-        if(!save.keys.includes(personKey(person))){choices.push(person);break;}
-      }
-    }
-    if(choices.length)return {...got,person:choices[Math.floor(Math.random()*choices.length)]};
-  }
-  return got;
+  person??=drawAnimeCard(0,new Set());
+  return {person,queue:state.queue.slice()};
 }
 // Bookkeeping for one collected card; finishPack replays exactly what createPending simulated.
 function collectCard(who,queue){
