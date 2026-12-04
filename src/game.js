@@ -4079,7 +4079,7 @@ const I18N_PATS=[
   ['g_kinds',/^开过 ([\d,]+) 种卡包$/],['g_ten',/^开启 ([\d,]+) 个 10 张的卡包$/],['g_gold',/^开启 ([\d,]+) 个黄金包$/],['g_blue',/^开启 ([\d,]+) 个稀有类卡包$/],
   ['g_twin',/^([\d,]+) 次在一包里开出 2 张以上 SR$/],['g_hot',/^连续 ([\d,]+) 包都开出 R 以上$/],['g_dry',/^连续 ([\d,]+) 包只开出 N$/],['g_night',/^在凌晨 0–5 点开启 ([\d,]+) 包$/],
   ['g_dawn',/^在清晨 5–8 点开启 ([\d,]+) 包$/],['g_streak',/^连续 ([\d,]+) 天开包$/],['g_market',/^在市场领取 ([\d,]+) 包$/],['g_refresh',/^刷新货架 ([\d,]+) 次$/],
-  ['g_past',/^集齐 ([\d,]+) 位主角$/],['g_namesake',/^收集 ([\d,]+) 位配角$/],['g_fav',/^收藏 ([\d,]+) 张卡$/],['g_shares',/^分享 ([\d,]+) 次卡片$/],['g_gifts',/^领取 ([\d,]+) 份礼物$/],
+  ['g_past',/^同一部作品集齐 ([\d,]+) 位主角$/],['g_namesake',/^收集 ([\d,]+) 位配角$/],['g_fav',/^收藏 ([\d,]+) 张卡$/],['g_shares',/^分享 ([\d,]+) 次卡片$/],['g_gifts',/^领取 ([\d,]+) 份礼物$/],
   ['g_total',/^获得 ([\d,]+) 个奖杯$/],
   ['expGain',/^(.+) exp\+([\d,]+)$/],['pastOf',/^(.+)的前世是：$/],
   ['packN',/^(.+包) ([\d,]+)张$/],['rarePack',/^稀有(.+)包$/],['pack',/^(.+)包$/], // the generic ones last
@@ -6762,7 +6762,7 @@ const TROPHY_TRACKS=[
   {id:'streak',name:'常来',goal:n=>`连续 ${n} 天开包`,steps:[[2,TW],[4,TB],[7,TP],[14,TO],[20,TX]],value:s=>tn('streak')},
   {id:'market',name:'常客',goal:n=>`在市场领取 ${n} 包`,steps:[[10,TW],[40,TB],[100,TP],[250,TO],[300,TX]],value:s=>tn('market')},
   {id:'refresh',retired:true,name:'挑剔',goal:n=>`刷新货架 ${n} 次`,steps:[[5,TW],[20,TB],[60,TP],[150,TO],[180,TX]],value:s=>tn('refresh')},
-  {id:'past',name:'主角团',goal:n=>`集齐 ${n} 位主角`,steps:[[50,TW],[200,TB],[600,TP],[1200,TO],[1900,TX]],value:s=>s.leads},
+  {id:'past',name:'主角团',goal:n=>`同一部作品集齐 ${n} 位主角`,steps:[[2,TW],[3,TB],[4,TP],[6,TO],[8,TX]],value:s=>s.seriesLeadMax},
   {id:'namesake',name:'配角团',goal:n=>`收集 ${n} 位配角`,steps:[[20,TW],[80,TB],[250,TP],[500,TO],[740,TX]],value:s=>s.supports},
   {id:'fav',name:'心头好',goal:n=>`收藏 ${n} 张卡`,steps:[[5,TW],[20,TB],[50,TP],[100,TO],[120,TX]],value:s=>save.favorites.length},
   {id:'shares',name:'分享',goal:n=>`分享 ${n} 次卡片`,steps:[[1,TW],[5,TB],[20,TP],[50,TO],[60,TX]],value:s=>tn('shares')},
@@ -6777,11 +6777,11 @@ let trophyProgress=null;
 const centuryIndex=year=>Math.floor((year-1)/100);
 function trophyStats(){
   if(trophyProgress?.keys!==save.keys||trophyProgress.count>save.keys.length)trophyProgress={
-    keys:save.keys,count:0,places:new Map(),roles:new Set(),talents:new Set(),eras:[0,0,0,0,0],types:new Set(),
+    keys:save.keys,count:0,places:new Map(),roles:new Set(),talents:new Set(),eras:[0,0,0,0,0],types:new Set(),leadSeries:new Map(),
     s:{tiers:[0,0,0,0,0],attr:[0,0,0,0,0,0],famous:0,old:0,now:0,elders:0,century:0,babies:0,gifted:0,genius:0,peak:0,hex:0,centuries:0,silver:0,total:0,
        fav5k:0,fav10k:0,leads:0,supports:0,females:0,works:0,typeCount:0},
   };
-  const {s,places,roles,talents,eras,types}=trophyProgress;
+  const {s,places,roles,talents,eras,types,leadSeries}=trophyProgress;
   for(let i=trophyProgress.count;i<save.keys.length;i++){
     const key=save.keys[i];
     let m;
@@ -6806,14 +6806,17 @@ function trophyStats(){
     if(m.silver)s.silver++;
     if(m.favourites>=5000)s.fav5k++;
     if(m.favourites>=10000)s.fav10k++;
-    if(m.role==='主角')s.leads++;
+    if(m.role==='主角'){
+      s.leads++;
+      if(m.series)leadSeries.set(m.series,(leadSeries.get(m.series)??0)+1);
+    }
     if(m.role==='配角')s.supports++;
     if(m.female)s.females++;
     if(m.series){const type=ANIME_TYPE_FOR(m.series);if(type)types.add(type);}
   }
   trophyProgress.count=save.keys.length;
   s.places=places.size;s.placeMax=Math.max(0,...places.values());s.eraMin=Math.min(...eras);s.roles=roles.size;s.talents=talents.size;
-  s.types=types.size;
+  s.types=types.size;s.seriesLeadMax=Math.max(0,...leadSeries.values());
   return s;
 }
 function trophyStates(){

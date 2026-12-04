@@ -43,7 +43,7 @@ I18N.en={ready:true,words:{
   g_peak:'$1 cards with an SSR attribute',g_hex:'$1 cards with all six attributes 60+',g_attr:'$1 cards with $2 at R',g_kinds:'Open $1 kinds of packs',g_ten:'Open $1 ten-card packs',
   g_gold:'Open $1 Gold Packs',g_blue:'Open $1 rare-type packs',g_twin:'2+ SR in one pack, $1 times',g_hot:'R or better in $1 packs in a row',g_dry:'Only N in $1 packs in a row',
   g_night:'Open $1 packs between 0 and 5 am',g_dawn:'Open $1 packs between 5 and 8 am',g_streak:'Open packs $1 days in a row',g_market:'Claim $1 packs at the Market',g_refresh:'Refresh the shelf $1 times',
-  g_past:'Collect $1 protagonists',g_namesake:'Collect $1 supporting characters',g_fav:'Favorite $1 cards',g_shares:'Share $1 cards',g_gifts:'Claim $1 gifts',g_total:'Earn $1 trophies',expGain:'$1 exp+$2',pastOf:'$1 in a past life:',
+  g_past:'Collect $1 protagonists from one series',g_namesake:'Collect $1 supporting characters',g_fav:'Favorite $1 cards',g_shares:'Share $1 cards',g_gifts:'Claim $1 gifts',g_total:'Earn $1 trophies',expGain:'$1 exp+$2',pastOf:'$1 in a past life:',
 }};
 
 // singular after a lone 1: "1 card", "1 pack"
