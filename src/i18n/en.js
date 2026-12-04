@@ -25,6 +25,7 @@ I18N.en={ready:true,words:{
   '阿拉伯':'Arabia','埃及':'Egypt','尼日利亚':'Nigeria','埃塞俄比亚':'Ethiopia','肯尼亚':'Kenya','英国':'UK','法国':'France','德国':'Germany','意大利':'Italy','西班牙':'Spain','希腊':'Greece',
   '俄罗斯':'Russia','美国':'USA','墨西哥':'Mexico','巴西':'Brazil','秘鲁':'Peru','澳大利亚':'Australia',
   '基础包':'Basic Pack','黄金包':'Gold Pack','稀有包':'Rare Pack','超稀有包':'Super Rare Pack','超大稀有包':'Mega Rare Pack','前世回忆包':'Past Life Pack','同名之缘包':'Namesake Pack',
+  '热血包':'Action Pack','稀有热血包':'Rare Action Pack','异世界包':'Isekai Pack','稀有异世界包':'Rare Isekai Pack','奇幻包':'Fantasy Pack','稀有奇幻包':'Rare Fantasy Pack','日常包':'Slice of Life Pack','稀有日常包':'Rare Slice of Life Pack','竞技包':'Sports Pack','稀有竞技包':'Rare Sports Pack','悬疑包':'Mystery Pack','稀有悬疑包':'Rare Mystery Pack','偶像包':'Idol Pack','稀有偶像包':'Rare Idol Pack','女主包':'Heroine Pack','稀有女主包':'Rare Heroine Pack','男主包':'Hero Pack','稀有男主包':'Rare Hero Pack','配角包':'Supporting Pack','稀有配角包':'Rare Supporting Pack','人气热血包':'Popular Action Pack','人气异世界包':'Popular Isekai Pack','人气女主包':'Popular Heroine Pack','人气主角包':'Popular Lead Pack','黄金人气包':'Gold Favourites Pack','经典主角包':'Classic Lead Pack','经典配角包':'Classic Supporting Pack',
   // trophies
   '开包':'Opener','全家福':'Full House','环游':'Globetrotter','同乡会':'Hometown','穿越':'Time Traveler','上古':'Deep Past','同时代':'Contemporaries','百业':'All Trades',
   '长寿':'Long Lives','百岁':'Centenarians','襁褓':'Cradle','博学':'Polymath','多才':'Many Gifts','天纵':'Born Genius','极致':'Peak','六边形':'All-Rounder',

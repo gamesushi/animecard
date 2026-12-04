@@ -1,0 +1,10 @@
+name = "100bcards"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-12-05"
+
+# Cloudflare Pages project. Deploy with: npx wrangler pages deploy dist --project-name=100bcards
+# Dashboard Git integration equivalent:
+#   Framework preset: None
+#   Build command: npm run build
+#   Build output directory: dist
+#   Node.js version: 22 (set NODE_VERSION=22 environment variable)

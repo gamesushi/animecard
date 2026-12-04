@@ -8,6 +8,7 @@ import { HISTORICAL_ROWS_ALL, RETIRED_HISTORICAL_IDS, HISTORICAL_FAME_ORDER_ALL,
 import { NL_TOK, NL_HAN, NL_LOCAL, NL_EARLY, S2T, S2T_PHRASES, S2T_NAME } from './data/names.js';
 import { BIRTH_ANCHORS, FAMOUS_MERIT_BY_NAME, ATTRIBUTE_QUANTILES, LONGEVITY_IDS, REGIONAL_RESERVES } from './data/generation.js';
 import { ANIME_CHARACTERS } from './data/anime.js';
+import { ANIME_FACTS } from './data/anime-facts.js';
 import { createLanguageLoader } from './i18n/loader.js';
 import { createSaveStorage } from './game/save-storage.js';
 import { encodeArchive, decodeArchive, ARCHIVE_FORMAT, ARCHIVE_VERSION } from './game/archive-code.js';
@@ -2442,7 +2443,7 @@ function packLook(key){
   const foil=kind.famous?kind.shelf:name==='gold'?'gold':name==='superRare'||name==='mega'?'purple':kind.shelf==='blue'?'blue':null;
   return {name,base,kind,family,foil};
 }
-const packSpin=key=>{const look=packLook(key);return look.family==='symbol'?-999:look.family!=='globe'?-2000:look.kind.lon===null?-99:look.kind.lon*Math.PI/180;};
+const packSpin=()=>-2000;
 function paintFoil(ctx,w,h,tone,seed){
   const [stops]=FOILS[tone],r=randomFor(seed,0x51f0);
   const g=ctx.createLinearGradient(0,0,w,h);stops.forEach((c,i)=>g.addColorStop(i/(stops.length-1),c));ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
@@ -2643,42 +2644,41 @@ function paintFamousTitle(ctx,title,ink,back){
   lines.forEach((line,i)=>ctx.fillText(line,52,center+(i-(lines.length-1)/2)*10));
   ctx.textAlign='left';ctx.textBaseline='alphabetic';
 }
+function boothAccent(look){
+  if(look.kind.accent)return look.kind.accent;
+  if(look.foil==='gold')return '#e2a23a';
+  if(look.foil==='blue')return '#1f8f86';
+  if(look.foil==='purple')return '#7c4dff';
+  if(look.family==='nation')return PACK_ART[look.base]?.[0]||'#e23d2b';
+  if(look.family==='era')return ERA_ART[look.base]?.[2]||'#e23d2b';
+  return '#e23d2b';
+}
+function paintBoothSleeve(ctx,look){
+  const accent=boothAccent(look);
+  ctx.fillStyle='#10211c';ctx.fillRect(0,0,104,150);
+  ctx.fillStyle=accent;ctx.fillRect(0,0,12,150);
+  ctx.fillStyle='#f4f7f4';
+  for(let i=0;i<8;i++){ctx.beginPath();ctx.arc(22+i*9.5,16,1.2,0,TAU);ctx.fill();}
+  ctx.strokeStyle='#f4f7f4';ctx.lineWidth=1.15;ctx.strokeRect(22,28,70,64);
+  ctx.fillStyle=accent;ctx.beginPath();ctx.moveTo(44,40);ctx.lineTo(72,58);ctx.lineTo(44,76);ctx.closePath();ctx.fill();
+}
 function paintLabel(canvas,back,flatGlobe,packKey=pack3d.packKey){
-  const ctx=canvas.getContext('2d'),s=canvas.width/104,look=packLook(packKey),{name:kindName,kind,family,foil}=look;
+  const ctx=canvas.getContext('2d'),s=canvas.width/104,look=packLook(packKey),{kind,foil}=look;
   ctx.setTransform(s,0,0,s,0,0);
-  if(foil)paintFoil(ctx,104,150,foil,back?11:7);
-  else if(family==='symbol')paintPattern(ctx,104,150,kindName);
-  else if(family==='nation')paintGround(ctx,104,150,PACK_ART[look.base][0],shade(PACK_ART[look.base][0],-.32));
-  else if(family==='era')paintGround(ctx,104,150,ERA_ART[look.base][0],ERA_ART[look.base][1]);
-  else paintSpace(ctx,104,150,back?11:7,kind.sky??kindName);
-  const edge=foil?rgba(FOILS[foil][1],.62):'rgba(4,5,24,.4)',line=foil?'rgba(255,255,255,.9)':'rgba(225,232,255,.7)';
-  for(const y of [0,137]){ctx.fillStyle=edge;ctx.fillRect(0,y,104,13);}
-  ctx.fillStyle=line;ctx.fillRect(0,13,104,.35);ctx.fillRect(0,136.65,104,.35);
+  paintBoothSleeve(ctx,look);
   ctx.textBaseline='alphabetic';
-  if(foil){ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=.9;ctx.strokeRect(4.5,17.5,95,115);ctx.strokeStyle=rgba(FOILS[foil][1],.5);ctx.lineWidth=.35;ctx.strokeRect(6.3,19.3,91.4,111.4);}
   if(back){
-    ctx.strokeStyle=line;ctx.lineWidth=.35;if(!foil)ctx.strokeRect(8,24,88,104);
-    if(kind.famous)paintFamousTitle(ctx,tr(kind.name),FOILS[foil][1],true);
-    else{ctx.fillStyle=foil?FOILS[foil][1]:'#ffffff';ctx.font='750 7px Archive,sans-serif';spacedText(ctx,tr(kind.name),52,78,2);}
+    ctx.fillStyle='#f4f7f4';ctx.font='750 8px Archive,sans-serif';ctx.textAlign='center';
+    ctx.fillText(tr(kind.name),58,118);ctx.textAlign='left';
     return;
   }
-  if(family==='symbol')paintSymbol(ctx,kindName);
-  else if(family==='nation')paintNation(ctx,look);
-  else if(family==='era')paintEraIcon(ctx,look.base,ERA_ART[look.base][2]);
-  else if(family==='jewel')paintJewel(ctx,kindName);
-  else if(family==='famous')paintFamousEmblem(ctx,kind);
-  else{let g=ctx.createRadialGradient(52,64.6,22,52,64.6,32);g.addColorStop(0,'rgba(120,190,255,.6)');g.addColorStop(1,'rgba(120,190,255,0)');ctx.fillStyle=g;ctx.fillRect(0,20,104,100);
-    if(foil){ctx.fillStyle='#0a1638';ctx.beginPath();ctx.arc(52,64.6,26.5,0,TAU);ctx.fill();ctx.strokeStyle='#ffffff';ctx.lineWidth=1.2;ctx.stroke();}}
-  if(flatGlobe&&family==='globe'){ctx.save();ctx.setTransform(1,0,0,1,0,0);drawGlobe2D(ctx,52*s,64.6*s,23.9*s,kind.lon===null?1.9:kind.lon*Math.PI/180);ctx.restore();}
   // name plate
   const title=tr(kind.name),count=tr(packCards(packKey)+'张');
-  if(kind.famous)paintFamousTitle(ctx,title,FOILS[foil][1],false);
-  else{
+  {
     const n=[...title].length;let size=n<=3?12:n===4?10.5:n===5?9:7.6,sp=n<=3?1.4:.5;
     ctx.font=`750 ${size}px Archive,sans-serif`;let tw=ctx.measureText(title).width+(n-1)*sp;
     while(tw>86&&size>5){size*=.92;sp=0;ctx.font=`750 ${size}px Archive,sans-serif`;tw=ctx.measureText(title).width;} // longer names in other languages
-    ctx.fillStyle=foil?rgba(FOILS[foil][1],.86):'rgba(6,6,26,.5)';ctx.beginPath();ctx.roundRect(52-tw/2-5,100,tw+10,15,3);ctx.fill();
-    if(foil){ctx.strokeStyle='rgba(255,255,255,.75)';ctx.lineWidth=.4;ctx.stroke();}
+    ctx.fillStyle='rgba(16,33,28,.72)';ctx.beginPath();ctx.roundRect(52-tw/2-5,100,tw+10,15,3);ctx.fill();
     ctx.fillStyle='#ffffff';ctx.textAlign='left';{let x=52-tw/2;for(const ch of title){ctx.fillText(ch,x,107.5+size*.36);x+=ctx.measureText(ch).width+sp;}}
   }
   // how many cards
@@ -2749,7 +2749,7 @@ void main(){
   vec3 R=reflect(-V,Nw);
   float env=pow(.5+.5*sin(R.y*7.+R.x*3.5+1.2),7.)*.27+pow(.5+.5*sin(R.x*5.-R.y*2.+3.),10.)*.12;
   float fres=pow(1.-Nw.z,3.);
-  vec3 col=alb*diff+(sp+env)*vec3(1.,.97,.92)+fres*vec3(.62,.68,1.)*.38;
+  vec3 col=alb*diff+(sp+env)*vec3(1.,.94,.88)+fres*vec3(1.,.45,.32)*.22;
   if(vSide>0.){
     vec2 e=globe(uv);float r=length(e);
     if(r<1.&&uSpin>-500.){
@@ -2766,7 +2766,7 @@ void main(){
       col=mix(col,ec,smoothstep(1.,.965,r));
     }
   }
-  if(inner)col=vec3(.74,.76,.9)*(.3+.45*diff)+uGlow*.75+sp*.3;
+  if(inner)col=vec3(.28,.22,.2)*(.4+.5*diff)+uGlow*.45+sp*.2;
   float edge=smoothstep(.0055,.0,abs(uv.y-jag))*step(uv.x,uTear+.004);
   col=mix(col,vec3(.96,.95,1.),edge*.85);
   gl_FragColor=vec4(col*uAlpha,uAlpha);
@@ -3829,8 +3829,58 @@ const ANIME_WISHES=[
   '想把肩膀上的担子先放下一会儿',
   '希望明天的战斗能按自己的节奏来',
 ];
-const ANIME_TALENTS=['口才','领导力','感染力','冷静','胆量','毅力','专注力','反应速度','身体协调','同理心','说服力','幽默感','好胜心','抗压力','细心','乐观','适应力','条理性'];
 const ANIME_SCORE=[[35,92],[100,118],[120,138],[140,158],[160,186]];
+// 体质 智力 幸福 名气 相貌 运气. Hand-set faces keep well-known characters from inheriting a whole-series average.
+const ANIME_STAT_FACE={
+  127691:[2,2,1,2,2,1],45627:[2,1,-2,2,1,0],40:[2,-2,2,2,0,2],27:[2,2,-1,1,2,1],40882:[2,1,-2,2,0,-1],
+  62:[2,-1,0,2,1,-2],417:[-1,2,-2,2,2,1],88572:[1,0,0,1,2,1],71:[-2,2,-1,2,-1,1],87275:[1,1,-2,1,0,-1],
+  40881:[2,0,-1,2,2,0],89334:[0,1,0,1,1,2],422:[2,0,-2,2,0,-2],126824:[-1,2,0,1,1,0],176754:[1,2,-1,1,2,0],
+  34470:[-1,2,-1,1,2,0],10138:[2,0,-1,1,0,0],137080:[2,2,-2,2,2,1],14:[2,2,-2,2,2,0],85:[2,2,-1,2,2,0],
+  35252:[-1,2,-1,1,0,0],127212:[2,0,1,1,0,1],127222:[0,1,0,1,2,0],130102:[1,-1,-1,1,0,-1],28:[1,2,-1,1,1,0],
+  80:[0,2,-2,2,2,-1],89616:[2,-1,-1,-1,-1,0],17:[1,-1,1,2,0,2],126071:[2,0,1,2,1,1],11:[0,2,0,2,0,1],
+  120649:[0,2,-1,1,2,0],133676:[0,0,2,1,2,1],137079:[1,-1,1,1,1,0],
+};
+const ANIME_SERIES_BIAS=[
+  [/死亡笔记|心理测量|药屋少女|命运石之门|钢之炼金|文豪野犬|弹丸论破|约定的梦幻岛/,[-1,2,-1,1,0,0]],
+  [/LoveLive|偶像|轻音|孤独摇滚|赛马娘|吹响吧|学园偶像/,[0,0,2,2,2,1]],
+  [/排球|灌篮高手|黑子的篮球|网球王子|蓝色监狱|食戟之灵|乒乓|头文字D|Free!/,[2,-1,1,1,0,1]],
+  [/辉夜大小姐|五等分|更衣人偶|青春笨蛋|冰菓|水果篮子|CLANNAD|邻座的|四月是你的谎言|声之形|间谍过家家/,[0,1,1,1,2,0]],
+  [/东京喰种|进击的巨人|来自深渊|寄生兽|剑风传奇|链锯人|地缚少年/,[1,1,-2,1,0,-1]],
+  [/从零开始|无职转生|OVERLORD|刀剑神域|关于我转生|盾之勇者|异世界/,[1,1,0,1,1,2]],
+  [/航海王|火影|鬼灭|咒术|猎人|我的英雄|死神|一拳超人|妖精的尾巴|黑色五叶草|七大罪|JOJO|JoJo|炎炎消防队|东京复仇者|龙珠|银魂/,[2,0,0,1,0,1]],
+  [/葬送的芙莉莲|魔法少女|Fate|魔女/,[1,1,0,1,2,0]],
+];
+const ANIME_TALENT_BANKS=[
+  ['胆量','毅力','反应速度','身体协调','好胜心','抗压力'],
+  ['冷静','专注力','条理性','说服力','口才','细心','适应力'],
+  ['同理心','乐观','幽默感','适应力','感染力'],
+  ['领导力','感染力','口才','说服力','胆量'],
+  ['感染力','幽默感','乐观','同理心'],
+  ['适应力','乐观','胆量','幽默感','抗压力'],
+];
+function animeBias(card){
+  const face=ANIME_STAT_FACE[card.id];
+  if(face)return face.slice();
+  let bias=ANIME_SERIES_BIAS.find(([pattern])=>pattern.test(card.series||''))?.[1]??[1,1,0,1,0,0];
+  bias=bias.slice();
+  if(card.part==='配角')bias=bias.map((value,index)=>index===3?value-.6:value*.75);
+  else if(card.part==='客串'||card.part==='旁白')bias=bias.map(value=>value*.4);
+  if((card.age??18)<13)bias[0]-=.7;
+  const popularity=Math.log((card.favourites||500)/500)/Math.log(80);
+  bias[3]=clamp(bias[3]+popularity*.9+(card.part==='主角'?.3:0),-2,2);
+  return bias;
+}
+function animeStat(bias,tier,rng){
+  const floor=[28,36,42,48,52][tier],peak=[96,116,136,156,184][tier];
+  const mix=clamp((bias+2)/4,0,1);
+  return clamp(Math.round(floor+(peak-floor)*mix+(rng()-.5)*8),8,190);
+}
+function animeTalentNames(bias){
+  const order=bias.map((value,index)=>[value,index]).sort((a,b)=>b[0]-a[0]||a[1]-b[1]);
+  const names=[];
+  for(const [,index] of order)for(const name of ANIME_TALENT_BANKS[index])if(!names.includes(name))names.push(name);
+  return names;
+}
 function animeRng(seed){
   let state=seed>>>0;
   return ()=>{
@@ -3843,20 +3893,20 @@ function animeRng(seed){
 function buildAnimePerson(card,ageMonths){
   const rng=animeRng(card.id);
   const [low,high]=ANIME_SCORE[card.tier];
-  const score=low+Math.floor(rng()*(high-low+1));
-  const spike=Math.floor(rng()*ATTRIBUTES.length);
+  const bias=animeBias(card);
   const attributes=ATTRIBUTES.map((attribute,index)=>{
-    const stat=Math.round(low*.55+rng()*(high-low*.4)+(index===spike?22:0));
-    const value=Math.max(8,Math.min(190,stat));
+    const value=animeStat(bias[index],card.tier,rng);
     const rank=rankForScore(value);
     return {name:attribute.name,score:value,rank,scoreRank:rank,tier:tierForRank(rank)};
   });
+  const score=clamp(Math.max(...attributes.map(attribute=>attribute.score)),low,high);
   const count=[1,2,3,5,7][card.tier];
+  const talentNames=animeTalentNames(bias);
   const tags=[];
   const used=new Set();
-  let guard=0;
+  let cursor=Math.floor(rng()*talentNames.length),guard=0;
   while(tags.length<count&&guard++<40){
-    const name=ANIME_TALENTS[Math.floor(rng()*ANIME_TALENTS.length)];
+    const name=talentNames[cursor++%talentNames.length];
     const index=ABILITY_INDEX_BY_NAME.get(name);
     if(index==null||used.has(index))continue;
     used.add(index);
@@ -3871,11 +3921,19 @@ function buildAnimePerson(card,ageMonths){
     age,life:null,remaining:null,maxAge:age,birth:2000,month:0,year:2000,region:'东亚',
     nation:card.series,place:card.series,era:'现代',profile:'japan',
     wish:ANIME_WISHES[card.id%ANIME_WISHES.length],wishId:0,wishKind:'famous',
+    facts:ANIME_FACTS[card.id]||null,
     attributes,tags,score,tier:card.tier,x:1,art:'modern',
   };
 }
-function drawAnimeCard(tier,owned){
-  const pool=ANIME_POOLS[tier]||[];
+function animeAccepts(card,theme){
+  if(!theme)return true;
+  if(theme.part&&card.part!==theme.part)return false;
+  if(theme.female!==undefined&&card.female!==theme.female)return false;
+  if(theme.series&&!theme.series.test(card.series||''))return false;
+  return true;
+}
+function drawAnimeCard(tier,owned,theme){
+  const pool=(ANIME_POOLS[tier]||[]).filter(card=>animeAccepts(card,theme));
   const open=pool.filter(card=>!owned.has(card.id));
   const source=open.length?open:pool;
   if(!source.length)return null;
@@ -4650,7 +4708,8 @@ function renderPerson(p,source,animate=false,cue=null){
   const grade=RARITIES[p.tier].key;
   const identityLine=p.anime
     ? `<p class="origin"><span>${safe(p.series)}</span><br>${safe(p.sex|| (p.female?'女':'男'))}${role}</p>
-    <dl class="life"><div><dt>登场</dt><dd>${p.age?formatAge(p.age):'未详'}</dd></div><div><dt>热度</dt><dd><strong>${number(p.favourites||0)}</strong></dd></div><div><dt>定位</dt><dd>${safe(p.role||'角色')}</dd></div></dl>`
+    <dl class="life"><div><dt>登场</dt><dd>${p.age?formatAge(p.age):'未详'}</dd></div><div><dt>热度</dt><dd><strong>${number(p.favourites||0)}</strong></dd></div><div><dt>定位</dt><dd>${safe(p.role||'角色')}</dd></div></dl>
+    ${p.facts?.length?`<ul class="facts">${p.facts.map(([label,value])=>`<li><span>${safe(label)}</span><b>${safe(value)}</b></li>`).join('')}</ul>`:''}`
     : `<p class="origin"><span>${birthLabel(p)}出生</span> · ${origin}<br>${calendar(p.year)} · ${p.female?'女':'男'}${role}</p>
     <dl class="life"><div><dt>抽到时</dt><dd>${formatAge(p.age)}</dd></div><div><dt>还能活</dt><dd>${lifeKnown?ageApprox+formatRemaining(p.remaining):'—'}</dd></div><div class="life-span ${lifeTier?'rare-life '+lifeRarity:''}"><dt><button type="button" class="life-rank-trigger" data-life-rank aria-label="一生寿命，查看寿命排名">一生寿命${badge(lifeTier)}</button></dt><dd>${lifeKnown?ageApprox+formatAge(p.life):'未详'}</dd></div></dl>
     ${lifeKnown?`<div class="life-line ${lifeTier?lifeRarity:''}" role="progressbar" aria-label="已度过的寿命" aria-valuenow="${Math.round(100*p.age/p.life)}"><i style="width:${(100*p.age/p.life).toFixed(2)}%"></i></div>`: ''}`;
@@ -4863,13 +4922,14 @@ function drawFromPack(key,state=save.drama,lv=save.level.lv){
   const baseWeights=pityWeights(kind.weights?.length?kind.weights:[0,0,20,50,30]);
   const weights=urPityWeights(baseWeights,lv);
   const owned=new Set(save.keys.map(item=>Number(item.split(':')[0])));
+  const theme=kind.theme;
   let tier=rollCardTier(weights);
   let person=null;
   for(let step=0;step<5&&!person;step++){
-    person=drawAnimeCard(tier,owned);
+    person=drawAnimeCard(tier,owned,theme);
     if(!person)tier=Math.max(0,tier-1);
   }
-  person??=drawAnimeCard(0,new Set());
+  person??=drawAnimeCard(0,new Set(),theme)??drawAnimeCard(0,new Set());
   return {person,queue:state.queue.slice()};
 }
 // Bookkeeping for one collected card; finishPack replays exactly what createPending simulated.
