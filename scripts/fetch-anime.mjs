@@ -3,7 +3,7 @@
 import { existsSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
 import { ANIME_CHARACTERS } from '../src/data/anime.js';
 
-const TARGET = 3000;
+const TARGET = 4716;
 const UA = '100bcards-local/0.1 (personal card pool research)';
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
@@ -223,7 +223,7 @@ const raw = [];
 const seen = new Set();
 let page = 1;
 let hasNext = true;
-while (raw.length < TARGET && hasNext && page < 90) {
+while (raw.length < TARGET && hasNext && page < 101) {
   const result = await anilist(page);
   hasNext = result.pageInfo.hasNextPage;
   for (const character of result.characters) {
@@ -272,6 +272,9 @@ await Promise.all(Array.from({ length: workers }, () => worker()));
 const cards = raw.map(character => existing.get(character.id) || cached.get(character.id));
 if (cards.some(card => !card)) throw new Error('missing enriched card');
 
+// Rarity follows the popularity rank: the top 40 are UR, then 80 SSR, 160 SR, 240 R.
+// The bands stay absolute so cards already in players' collections keep their rarity
+// when the pool grows; the added cards are the less popular tail and land in N.
 const tiers = cards.map((_, index) => index < 40 ? 4 : index < 120 ? 3 : index < 280 ? 2 : index < 520 ? 1 : 0);
 const lines = cards.map((card, index) => {
   const record = { ...card, tier: tiers[index] };

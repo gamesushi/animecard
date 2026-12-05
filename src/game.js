@@ -14,6 +14,7 @@ import { createSaveStorage } from './game/save-storage.js';
 import { encodeArchive, decodeArchive, ARCHIVE_FORMAT, ARCHIVE_VERSION } from './game/archive-code.js';
 
 (async()=>{
+const ANIME_BY_ID=new Map(ANIME_CHARACTERS.map(card=>[card.id,card]));
 const olderEngine=typeof Array.prototype.findLast!=='function'||typeof Object.hasOwn!=='function';
 const owns=(object,key)=>Object.prototype.hasOwnProperty.call(object,key);
 const last=items=>items[items.length-1];
@@ -3754,7 +3755,10 @@ let storageIssue=false;
 function validKey(key){
   if(typeof key!=='string'||!/^\d{1,12}:\d{1,4}$/.test(key))return false;
   const [id,age]=key.split(':').map(Number);
-  return supportedPersonId(id)&&age<122*12&&!retiredHistoricalIds.has(id);
+  // The 122 year ceiling is a human lifespan limit. Anime characters outlive it easily,
+  // so they get their own cap or those cards would be dropped when the save is reloaded.
+  const limit=ANIME_BY_ID.has(id)?400*12:122*12;
+  return supportedPersonId(id)&&age<limit&&!retiredHistoricalIds.has(id);
 }
 function validPackKey(key){
   if(typeof key!=='string')return false;
@@ -3815,7 +3819,6 @@ function normalizeSave(raw){
   }
   return {keys,favorites,wishHistory,cardWishes,pending,draws:Number.isSafeInteger(raw.draws)&&raw.draws>=0?raw.draws:0,sound:raw.sound!==false,guideSeen:raw.guideSeen===true,drama,packs,currentPack,market,gifted,pastLives,nameOverrides,freeUsed,giftDay,trophy,level,parked,baseLimited:true,chests:Number.isSafeInteger(raw.chests)&&raw.chests>=0?raw.chests:0,pity:readPity(raw.pity,.8,keys),pitySR:readPity(raw.pitySR,.5,keys),urPity};
 }
-const ANIME_BY_ID=new Map(ANIME_CHARACTERS.map(card=>[card.id,card]));
 const ANIME_POOLS=ANIME_CHARACTERS.reduce((pools,card)=>{pools[card.tier].push(card);return pools;},[[],[],[],[],[]]);
 const ANIME_SCORE=[[35,92],[100,118],[120,138],[140,158],[160,186]];
 // 活力 才思 心性 声望 风采 机缘. Hand-set faces keep well-known characters from inheriting a whole-series average.
@@ -4457,6 +4460,67 @@ function formatAge(months){
   const years=Math.floor(months/12),rest=months%12;
   return `<strong>${years}</strong>岁${rest?rest+'个月':''}`;
 }
+// Profile values come from Bangumi in Chinese. Chinese readers keep them as they are,
+// other languages get a localised date and a plain blood type.
+const FACT_LOCALE={'zh-Hant':'zh-Hant-TW'};
+const factFormatters=new Map();
+const factFormatter=(locale,options)=>{
+  const key=locale+'|'+options.year+'|'+options.month+'|'+options.day;
+  let format=factFormatters.get(key);
+  if(format===undefined){
+    try{format=new Intl.DateTimeFormat(locale,{...options,timeZone:'UTC'});}
+    catch{format=null;}
+    factFormatters.set(key,format);
+  }
+  return format;
+};
+function parseFactDate(text){
+  let year=null,month=null,day=null;
+  let m;
+  if((m=text.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/))){year=+m[1];month=+m[2];day=+m[3];}
+  else if((m=text.match(/(\d{4})年(\d{1,2})月(\d{1,2})日/))){year=+m[1];month=+m[2];day=+m[3];}
+  else if((m=text.match(/(\d{1,2})月(\d{1,2})日/))){month=+m[1];day=+m[2];}
+  else if((m=text.match(/(\d{4})年(\d{1,2})月/))){year=+m[1];month=+m[2];}
+  else if((m=text.match(/^(\d{4})$/))){year=+m[1];}
+  else if((m=text.match(/^(\d{1,2})[-/](\d{1,2})$/))){month=+m[1];day=+m[2];}
+  else if((m=text.match(/^(\d{1,2})月$/))){month=+m[1];}
+  else return null;
+  if(month&&(month<1||month>12))return null;
+  if(day&&(day<1||day>31))return null;
+  return {year,month,day};
+}
+function factDate(value){
+  const raw=value.trim();
+  if(/^(不明|不详|未知|？|\?+)$/.test(raw))return '?';
+  const inner=raw.match(/[（(]([^）)]*)[）)]/);
+  const outer=raw.replace(/[（(][^）)]*[）)]/g,'').trim();
+  const parts=(inner&&parseFactDate(inner[1]))||parseFactDate(outer);
+  if(!parts)return raw;
+  const {year,month,day}=parts;
+  if(year&&!month)return String(year);
+  const options=year?{year:'numeric',month:'long',day:'numeric'}:(day?{month:'long',day:'numeric'}:{month:'long'});
+  const format=factFormatter(FACT_LOCALE[LANG]??LANG,options);
+  if(!format)return raw;
+  try{
+    const date=new Date(0);
+    date.setUTCFullYear(year??2000,month-1,day??1);
+    date.setUTCHours(0,0,0,0);
+    return format.format(date);
+  }catch{return raw;}
+}
+function factValue(label,value){
+  if(LANG==='zh'||LANG==='zh-Hant')return value;
+  if(label==='生日')return factDate(value);
+  if(label==='血型'){
+    const raw=value.trim();
+    if(/^(不明|不详|未知|？|\?+)$/.test(raw))return '?';
+    const match=raw.match(/([A-Z]{1,2})\s*型/);
+    if(match)return match[1];
+    const plain=raw.replace(/[（(].*$/,'').replace(/\s*型$/,'').trim();
+    return /^[A-Za-z?]{1,4}$/.test(plain)?plain:raw;
+  }
+  return value;
+}
 function formatRemaining(months){
   if(months<12)return `<strong>${months}</strong>个月`;
   return `<strong>${Math.floor(months/12)}</strong>年${months%12?months%12+'个月':''}`;
@@ -4701,7 +4765,7 @@ function renderPerson(p,source,animate=false,cue=null){
   const identityLine=p.anime
     ? `<p class="origin"><span>${safe(p.series)}</span><br>${safe(p.sex|| (p.female?'女':'男'))}${role}</p>
     <dl class="life"><div><dt>年龄</dt><dd>${p.age?formatAge(p.age):'未详'}</dd></div><div><dt>热度</dt><dd><strong>${number(p.favourites||0)}</strong></dd></div><div><dt>定位</dt><dd>${safe(p.role||'角色')}</dd></div></dl>
-    ${p.facts?.length?`<ul class="facts">${p.facts.map(([label,value])=>`<li><span>${safe(label)}</span><b>${safe(value)}</b></li>`).join('')}</ul>`:''}`
+    ${p.facts?.length?`<ul class="facts">${p.facts.map(([label,value])=>`<li><span>${safe(label)}</span><b>${safe(factValue(label,value))}</b></li>`).join('')}</ul>`:''}`
     : `<p class="origin"><span>${birthLabel(p)}出生</span> · ${origin}<br>${calendar(p.year)} · ${p.female?'女':'男'}${role}</p>
     <dl class="life"><div><dt>抽到时</dt><dd>${formatAge(p.age)}</dd></div><div><dt>还能活</dt><dd>${lifeKnown?ageApprox+formatRemaining(p.remaining):'—'}</dd></div><div class="life-span ${lifeTier?'rare-life '+lifeRarity:''}"><dt><button type="button" class="life-rank-trigger" data-life-rank aria-label="一生寿命，查看寿命排名">一生寿命${badge(lifeTier)}</button></dt><dd>${lifeKnown?ageApprox+formatAge(p.life):'未详'}</dd></div></dl>
     ${lifeKnown?`<div class="life-line ${lifeTier?lifeRarity:''}" role="progressbar" aria-label="已度过的寿命" aria-valuenow="${Math.round(100*p.age/p.life)}"><i style="width:${(100*p.age/p.life).toFixed(2)}%"></i></div>`: ''}`;
@@ -6718,32 +6782,32 @@ const trophyText=(track,n)=>{
   return copy?[copy[0],copy[1].replace('{n}',number(n))]:[track.name,track.goal(n)];
 };
 const TROPHY_TRACKS=[
-  {id:'open',name:'开包',goal:n=>`开启 ${n} 包`,steps:[[50,TW],[300,TB],[1000,TP],[2500,TO],[3600,TX]],value:s=>save.draws},
-  {id:'cards',name:'收藏',goal:n=>`拥有 ${n} 张卡`,steps:[[50,TW],[300,TB],[1000,TP],[2500,TO],[3600,TX]],value:s=>save.keys.length},
+  {id:'open',name:'开包',goal:n=>`开启 ${n} 包`,steps:[[50,TW],[300,TB],[1200,TP],[3000,TO],[5600,TX]],value:s=>save.draws},
+  {id:'cards',name:'收藏',goal:n=>`拥有 ${n} 张卡`,steps:[[50,TW],[300,TB],[1200,TP],[3000,TO],[4716,TX]],value:s=>save.keys.length},
   {id:'level',name:'等级',goal:n=>`升到 ${n} 级`,steps:[[10,TW],[30,TB],[80,TP],[110,TO],[160,TX]],value:s=>levelShown.lv},
-  {id:'r',name:'R',goal:n=>`拥有 ${n} 张 R`,steps:[[10,TW],[100,TB],[300,TP],[800,TO],[1200,TX]],value:s=>s.tiers[1]},
-  {id:'sr',name:'SR',goal:n=>`拥有 ${n} 张 SR`,steps:[[1,TW],[20,TB],[80,TP],[250,TO],[350,TX]],value:s=>s.tiers[2]},
-  {id:'ssr',name:'SSR',goal:n=>`拥有 ${n} 张 SSR`,steps:[[1,TB],[5,TP],[15,TO],[25,TX]],value:s=>s.tiers[3]},
-  {id:'ur',name:'UR',goal:n=>`拥有 ${n} 张 UR`,steps:[[1,TP],[3,TO],[6,TX]],value:s=>s.tiers[4]},
+  {id:'r',name:'R',goal:n=>`拥有 ${n} 张 R`,steps:[[10,TW],[50,TB],[120,TP],[200,TO],[240,TX]],value:s=>s.tiers[1]},
+  {id:'sr',name:'SR',goal:n=>`拥有 ${n} 张 SR`,steps:[[1,TW],[10,TB],[40,TP],[100,TO],[160,TX]],value:s=>s.tiers[2]},
+  {id:'ssr',name:'SSR',goal:n=>`拥有 ${n} 张 SSR`,steps:[[1,TB],[10,TP],[30,TO],[80,TX]],value:s=>s.tiers[3]},
+  {id:'ur',name:'UR',goal:n=>`拥有 ${n} 张 UR`,steps:[[1,TP],[8,TO],[40,TX]],value:s=>s.tiers[4]},
   {id:'rainbow',name:'全家福',goal:n=>`集齐 ${n} 种稀有度`,steps:[[5,TP]],value:s=>s.tiers.filter(Boolean).length},
-  {id:'places',name:'巡番',goal:n=>`收集 ${n} 部作品的角色`,steps:[[30,TW],[100,TB],[300,TP],[700,TO],[1100,TX]],value:s=>s.places},
-  {id:'home',name:'同番',goal:n=>`同一部作品收集 ${n} 人`,steps:[[5,TW],[12,TB],[20,TP],[28,TO],[34,TX]],value:s=>s.placeMax},
+  {id:'places',name:'巡番',goal:n=>`收集 ${n} 部作品的角色`,steps:[[30,TW],[150,TB],[500,TP],[1100,TO],[1785,TX]],value:s=>s.places},
+  {id:'home',name:'同番',goal:n=>`同一部作品收集 ${n} 人`,steps:[[5,TW],[12,TB],[20,TP],[30,TO],[44,TX]],value:s=>s.placeMax},
   {id:'eras',name:'追番',goal:n=>`收集 ${n} 种作品类型的角色`,steps:[[2,TW],[3,TB],[4,TP],[6,TO],[7,TX]],value:s=>s.types},
   {id:'old',name:'高人气',goal:n=>`收集 ${n} 张热度 5000 以上的卡`,steps:[[20,TW],[80,TB],[180,TP],[280,TO],[322,TX]],value:s=>s.fav5k},
-  {id:'now',name:'主角',goal:n=>`收集 ${n} 位主角`,steps:[[50,TW],[200,TB],[600,TP],[1200,TO],[1900,TX]],value:s=>s.leads},
+  {id:'now',name:'主角',goal:n=>`收集 ${n} 位主角`,steps:[[50,TW],[300,TB],[1000,TP],[2000,TO],[2997,TX]],value:s=>s.leads},
   {id:'roles',name:'百态',goal:n=>`收集 ${n} 种角色定位`,steps:[[2,TW],[3,TB],[4,TP],[5,TO],[6,TX]],value:s=>s.roles},
   {id:'elders',name:'老将',goal:n=>`收集 ${n} 位年龄 40 岁以上的角色`,steps:[[5,TW],[15,TB],[30,TP],[45,TO],[52,TX]],value:s=>s.elders},
   {id:'century',name:'资深',goal:n=>`收集 ${n} 位年龄 60 岁以上的角色`,steps:[[2,TW],[5,TB],[8,TP],[10,TO],[12,TX]],value:s=>s.century},
   {id:'babies',name:'少年',goal:n=>`收集 ${n} 位 12 岁以下的角色`,steps:[[10,TW],[30,TB],[60,TP],[90,TO],[110,TX]],value:s=>s.babies},
   {id:'talents',name:'博学',goal:n=>`收集 ${n} 种不同的天赋`,steps:[[5,TW],[8,TB],[12,TP],[15,TO],[18,TX]],value:s=>s.talents},
-  {id:'gifted',name:'多才',goal:n=>`拥有 ${n} 张带 3 个以上天赋的卡`,steps:[[10,TW],[60,TB],[250,TP],[700,TO],[900,TX]],value:s=>s.gifted},
-  {id:'genius',name:'天纵',goal:n=>`拥有 ${n} 个 SSR 以上的天赋`,steps:[[1,TB],[5,TP],[12,TO],[15,TX]],value:s=>s.genius},
-  {id:'peak',name:'极致',goal:n=>`拥有 ${n} 张单项属性达到 SSR 的卡`,steps:[[1,TB],[10,TP],[40,TO],[60,TX]],value:s=>s.peak},
-  {id:'hex',name:'六边形',goal:n=>`拥有 ${n} 张六项属性都不低于 60 的卡`,steps:[[1,TB],[10,TP],[40,TO],[70,TX]],value:s=>s.hex},
-  attrTrack('body',0,'蓬勃',[[20,TW],[100,TB],[300,TP],[800,TO],[1200,TX]]),attrTrack('mind',1,'敏思',[[20,TW],[100,TB],[300,TP],[800,TO],[1200,TX]]),
-  attrTrack('joy',2,'怡然',[[20,TW],[100,TB],[250,TP],[700,TO],[960,TX]]),attrTrack('fame',3,'显扬',[[1,TB],[3,TP],[8,TO],[12,TX]]),
-  attrTrack('looks',4,'卓然',[[10,TW],[60,TB],[200,TP],[500,TO],[720,TX]]),attrTrack('luck',5,'福缘',[[5,TW],[20,TB],[60,TP],[150,TO],[210,TX]]),
-  {id:'kinds',name:'尝鲜',goal:n=>`开过 ${n} 种卡包`,steps:[[3,TW],[10,TB],[25,TP],[40,TO],[55,TX]],value:s=>save.trophy.kinds.length},
+  {id:'gifted',name:'多才',goal:n=>`拥有 ${n} 张带 3 个以上天赋的卡`,steps:[[10,TW],[60,TB],[150,TP],[220,TO],[280,TX]],value:s=>s.gifted},
+  {id:'genius',name:'天纵',goal:n=>`拥有 ${n} 个 SSR 以上的天赋`,steps:[[1,TB],[10,TP],[60,TO],[269,TX]],value:s=>s.genius},
+  {id:'peak',name:'极致',goal:n=>`拥有 ${n} 张单项属性达到 SSR 的卡`,steps:[[1,TB],[10,TP],[40,TO],[127,TX]],value:s=>s.peak},
+  {id:'hex',name:'六边形',goal:n=>`拥有 ${n} 张六项属性都不低于 60 的卡`,steps:[[1,TB],[50,TP],[500,TO],[2714,TX]],value:s=>s.hex},
+  attrTrack('body',0,'蓬勃',[[20,TW],[80,TB],[180,TP],[280,TO],[350,TX]]),attrTrack('mind',1,'敏思',[[20,TW],[70,TB],[150,TP],[220,TO],[268,TX]]),
+  attrTrack('joy',2,'怡然',[[10,TW],[40,TB],[70,TP],[100,TO],[126,TX]]),attrTrack('fame',3,'显扬',[[1,TB],[20,TP],[100,TO],[499,TX]]),
+  attrTrack('looks',4,'卓然',[[10,TW],[50,TB],[100,TP],[150,TO],[186,TX]]),attrTrack('luck',5,'福缘',[[5,TW],[30,TB],[80,TP],[140,TO],[202,TX]]),
+  {id:'kinds',name:'尝鲜',goal:n=>`开过 ${n} 种卡包`,steps:[[3,TW],[10,TB],[18,TP],[25,TO],[32,TX]],value:s=>save.trophy.kinds.length},
   {id:'ten',name:'豪气',goal:n=>`开启 ${n} 个 10 张的卡包`,steps:[[1,TB],[5,TP],[20,TO],[30,TX]],value:s=>tn('ten')},
   {id:'gold',name:'淘金',goal:n=>`开启 ${n} 个黄金包`,steps:[[1,TW],[5,TB],[15,TP],[30,TO],[36,TX]],value:s=>tn('gold')},
   {id:'blue',name:'识货',goal:n=>`开启 ${n} 个稀有类卡包`,steps:[[3,TW],[15,TB],[50,TP],[120,TO],[150,TX]],value:s=>tn('blue')},
@@ -6754,15 +6818,15 @@ const TROPHY_TRACKS=[
   {id:'streak',name:'常来',goal:n=>`连续 ${n} 天开包`,steps:[[2,TW],[4,TB],[7,TP],[14,TO],[20,TX]],value:s=>tn('streak')},
   {id:'market',name:'常客',goal:n=>`在市场领取 ${n} 包`,steps:[[10,TW],[40,TB],[100,TP],[250,TO],[300,TX]],value:s=>tn('market')},
   {id:'refresh',retired:true,name:'挑剔',goal:n=>`刷新货架 ${n} 次`,steps:[[5,TW],[20,TB],[60,TP],[150,TO],[180,TX]],value:s=>tn('refresh')},
-  {id:'past',name:'主角团',goal:n=>`同一部作品集齐 ${n} 位主角`,steps:[[2,TW],[3,TB],[4,TP],[6,TO],[8,TX]],value:s=>s.seriesLeadMax},
-  {id:'namesake',name:'配角团',goal:n=>`收集 ${n} 位配角`,steps:[[20,TW],[80,TB],[250,TP],[500,TO],[740,TX]],value:s=>s.supports},
+  {id:'past',name:'主角团',goal:n=>`同一部作品集齐 ${n} 位主角`,steps:[[2,TW],[4,TB],[8,TP],[15,TO],[27,TX]],value:s=>s.seriesLeadMax},
+  {id:'namesake',name:'配角团',goal:n=>`收集 ${n} 位配角`,steps:[[20,TW],[100,TB],[400,TP],[800,TO],[1284,TX]],value:s=>s.supports},
   {id:'fav',name:'心头好',goal:n=>`收藏 ${n} 张卡`,steps:[[5,TW],[20,TB],[50,TP],[100,TO],[120,TX]],value:s=>save.favorites.length},
   {id:'shares',name:'分享',goal:n=>`分享 ${n} 次卡片`,steps:[[1,TW],[5,TB],[20,TP],[50,TO],[60,TX]],value:s=>tn('shares')},
   {id:'gifts',name:'礼物',goal:n=>`领取 ${n} 份礼物`,steps:[[1,TB],[5,TP],[15,TO],[24,TX]],value:s=>tn('gifts')},
   {id:'ads',retired:true,name:'支持',goal:n=>`${n} 次`,steps:[[3,TW],[10,TB],[30,TP],[80,TO],[120,TX]],value:s=>tn('ads')},
-  {id:'centuries',steps:[[20,TW],[100,TB],[400,TP],[1000,TO],[1500,TX]],value:s=>s.females},
+  {id:'centuries',steps:[[20,TW],[200,TB],[800,TP],[1600,TO],[2510,TX]],value:s=>s.females},
   {id:'silver',steps:[[5,TW],[20,TB],[60,TP],[100,TO],[123,TX]],value:s=>s.fav10k},
-  {id:'total',name:'奖杯',goal:n=>`获得 ${n} 个奖杯`,steps:[[20,TW],[50,TB],[90,TP],[140,TO],[190,TX]],value:s=>s.total},
+  {id:'total',name:'奖杯',goal:n=>`获得 ${n} 个奖杯`,steps:[[20,TW],[60,TB],[100,TP],[150,TO],[205,TX]],value:s=>s.total},
 ];
 const stepGoal=(track,k)=>track.steps[k][0],stepGrade=(track,k)=>k<0?-1:track.steps[k][1];
 let trophyProgress=null;
@@ -6791,7 +6855,9 @@ function trophyStats(){
     }
     s.tiers[m.tier]++;places.set(m.place,(places.get(m.place)??0)+1);eras[m.era]++;roles.add(m.role);
     if(m.hist)s.famous++;if(m.birth<-5000)s.old++;if(m.birth>=1950)s.now++;
-    if(m.life>=960)s.elders++;if(m.life>=1200)s.century++;if(m.age<12)s.babies++;
+    // Age is stored in months for every card. Anime cards have no lifespan, so these three
+    // tracks have to read the age instead of the life expectancy.
+    if(m.age>=40*12)s.elders++;if(m.age>=60*12)s.century++;if(m.age<12*12)s.babies++;
     m.attr.forEach((t,i)=>{if(t>=1)s.attr[i]++;});if(m.attr.some(t=>t>=3))s.peak++;if(m.low>=60)s.hex++;
     if(m.tags.length>=3)s.gifted++;for(const [i,t] of m.tags){talents.add(i);if(t>=3)s.genius++;}
     if(m.crossedCentury)s.centuries++;
