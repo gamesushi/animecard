@@ -7,8 +7,8 @@ export function createCollectionIndex(personFor, namesFor) {
   function stats(key){
     if(!records.has(key)){
       const person=personFor(key);
-      records.set(key,{tier:person.tier,region:person.region,
-        era:COLLECTION_ERA_STARTS.filter(year=>person.birth>=year).length,
+      records.set(key,{tier:person.tier,
+        sex:person.sex||(person.female?'女':'男'),role:person.role||'角色',
         values:[...person.attributes.map(stat=>stat.score),person.life??-1]});
     }
     return records.get(key);
@@ -16,16 +16,16 @@ export function createCollectionIndex(personFor, namesFor) {
   return {
     stats,
     invalidate(key){records.delete(key);cached=null;},
-    query(keys,favorites,{query='',region='',era='',tier=null,sort=-1,favoritesOnly=false,language='zh'}){
+    query(keys,favorites,{query='',sex='',role='',tier=null,sort=-1,favoritesOnly=false,language='zh'}){
       query=searchable(query);
-      const signature=JSON.stringify([query,region,era,tier,sort,favoritesOnly,language,favoritesOnly?favorites:null]);
+      const signature=JSON.stringify([query,sex,role,tier,sort,favoritesOnly,language,favoritesOnly?favorites:null]);
       if(cached?.keys===keys&&cached.count===keys.length&&cached.signature===signature)return cached.result;
       const favored=favoritesOnly?new Set(favorites):null;
       const terms=query.split(/\s+/).filter(Boolean);
       const result=keys.filter(key=>{
         if(favored&&!favored.has(key))return false;
         const record=stats(key);
-        if(tier!==null&&record.tier!==tier||region&&record.region!==region||era!==''&&record.era!==Number(era))return false;
+        if(tier!==null&&record.tier!==tier||sex&&record.sex!==sex||role&&record.role!==role)return false;
         if(terms.length){
           if(record.language!==language){record.names=searchable(namesFor(personFor(key)).filter(Boolean).join(' '));record.language=language;}
           if(!terms.every(term=>record.names.includes(term)))return false;

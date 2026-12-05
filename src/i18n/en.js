@@ -14,7 +14,8 @@ I18N.en={ready:true,words:{
   '寿命排名':'Lifespan rank','卡片排名':'Card rank','开包说明':'How to open','每包一张。点击卡包，或向右拖动封口即可撕开。撕到一半松手会回弹。':'One card per pack. Tap the pack or drag the seal right to tear it. Let go halfway and it springs back.',
   '相同编号代表同一人，年龄可不同。':'The same number is the same person, at any age.','抽到时':'Drawn at','你的名字':'Your name','一生寿命，查看寿命排名':'Lifespan, see lifespan rank','无':'None','岁':'y ','还能活':'Years left','个月':'mo','年':'y','一生寿命':'Lifespan','已度过的寿命':'Life lived so far',
   '六项属性雷达图':'Six-attribute chart','天赋':'Talents','活力': 'Vitality','才思': 'Insight','心性': 'Temperament','声望': 'Prestige','机缘': 'Fortune','风采': 'Presence',
-  '男':'Male','女':'Female','确定':'OK','测一测你的前世是谁':'Find out who you were in a past life','随机找到一个历史上和你同名同姓的人':'Meet someone in history with your exact name',
+  '男':'Male','女':'Female','其他':'Other','确定':'OK','测一测你的前世是谁':'Find out who you were in a past life','随机找到一个历史上和你同名同姓的人':'Meet someone in history with your exact name',
+  '性别':'Gender','角色定位':'Role','全部性别':'All genders','全部定位':'All roles','主角':'Protagonist','配角':'Supporting','客串':'Cameo','角色':'Character','旁白':'Narrator',
   '999亿+':'99.9B+','普通卡':'Common card','稀有卡':'Rare card','超稀有卡':'Super-rare card','SSR卡':'SSR card','UR卡':'UR card',
   '等级':'Level','语言':'Language','级':'Lv','货架重置':'Shelf resets','黄金包重置':'Gold pack resets','· 当前浏览器未能保存进度':'· this browser could not save progress',
   // packs (the parts of a pack's name)

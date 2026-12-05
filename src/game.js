@@ -4508,18 +4508,18 @@ function paintBatchStop(){
 }
 
 const tierFilter=byId('tierFilter'),binderSortSelect=byId('binderSort');
-const binderSearch=byId('binderSearch'),binderRegion=byId('binderRegion'),binderEra=byId('binderEra');
-const binderIndex=createCollectionIndex(loadCollectedPerson,p=>[p.name,tr(nameOf(p)),p.historical?.originalName]);
+const binderSearch=byId('binderSearch'),binderSex=byId('binderSex'),binderRole=byId('binderRole');
+const binderIndex=createCollectionIndex(loadCollectedPerson,p=>[p.name,tr(nameOf(p)),p.historical?.originalName,p.series]);
+const BINDER_SEXES=['男','女','其他'];
+const BINDER_ROLES=['主角','配角','角色','客串','旁白'];
 
 function paintBinderFilters(){
-  for(const [element,label] of [[binderSearch,'搜索姓名'],[binderRegion,'出生地区'],[binderEra,'出生时代']])element.setAttribute('aria-label',tr(label));
+  for(const [element,label] of [[binderSearch,'搜索姓名'],[binderSex,'性别'],[binderRole,'角色定位']])element.setAttribute('aria-label',tr(label));
   binderSearch.placeholder=tr('搜索姓名');
-  const region=binderRegion.value,era=binderEra.value;
-  binderRegion.replaceChildren(new Option(tr('全部地区'),''),...REGIONS.map(name=>new Option(tr(name),name)));
-  const dates=COLLECTION_ERA_STARTS.map(calendar);
-  const eras=['< '+tr(dates[0]),...dates.slice(0,-1).map((date,i)=>tr(date)+' – '+tr(calendar(COLLECTION_ERA_STARTS[i+1]-1))),tr(dates[dates.length-1])+' +'];
-  binderEra.replaceChildren(new Option(tr('全部时代'),''),...eras.map((label,i)=>new Option(label,String(i))));
-  binderRegion.value=region;binderEra.value=era;
+  const sex=binderSex.value,role=binderRole.value;
+  binderSex.replaceChildren(new Option(tr('全部性别'),''),...BINDER_SEXES.map(name=>new Option(tr(name),name)));
+  binderRole.replaceChildren(new Option(tr('全部定位'),''),...BINDER_ROLES.map(name=>new Option(tr(name),name)));
+  binderSex.value=sex;binderRole.value=role;
 }
 document.addEventListener('langchange',paintBinderFilters);
 
@@ -5465,9 +5465,9 @@ function updateBinderCount(){
 function renderBinder(){
   const list=byId('binderList');
   const favored=new Set(save.favorites);
-  const ordered=binderIndex.query(save.keys,save.favorites,{query:binderSearch.value,region:binderRegion.value,
-    era:binderEra.value,tier:binderTier,sort:Number(binderSortSelect.value)-1,favoritesOnly:binderFilter,language:LANG});
-  const filtered=!!(binderSearch.value.trim()||binderRegion.value||binderEra.value!==''||binderTier!==null);
+  const ordered=binderIndex.query(save.keys,save.favorites,{query:binderSearch.value,sex:binderSex.value,
+    role:binderRole.value,tier:binderTier,sort:Number(binderSortSelect.value)-1,favoritesOnly:binderFilter,language:LANG});
+  const filtered=!!(binderSearch.value.trim()||binderSex.value||binderRole.value||binderTier!==null);
   const matches=byId('binderMatches');matches.hidden=!filtered;
   matches.textContent=tr('匹配卡片')+'：'+number(ordered.length);
   tierFilter.classList.toggle('active',binderTier!==null);
@@ -5669,7 +5669,7 @@ byId('binderButton').addEventListener('click',()=>{
 });
 byId('allTab').addEventListener('click',()=>{sfx('tick');binderFilter=false;binderPage=0;renderBinder();});
 byId('favoritesTab').addEventListener('click',()=>{sfx('tick');binderFilter=true;binderPage=0;renderBinder();});
-for(const [element,event] of [[binderSearch,'input'],[binderRegion,'change'],[binderEra,'change']]){
+for(const [element,event] of [[binderSearch,'input'],[binderSex,'change'],[binderRole,'change']]){
   element.addEventListener(event,()=>{binderPage=0;renderBinder();});
 }
 tierFilter.addEventListener('click',event=>{
