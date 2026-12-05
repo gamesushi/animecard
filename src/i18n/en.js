@@ -13,14 +13,14 @@ I18N.en={ready:true,words:{
   '只能分享自己打开卡包获得的卡片':'Only cards you opened yourself can be shared','查看更多':'More','暂无排名':'No rank yet','全人类排名':'Rank among all humans',
   '寿命排名':'Lifespan rank','卡片排名':'Card rank','开包说明':'How to open','每包一张。点击卡包，或向右拖动封口即可撕开。撕到一半松手会回弹。':'One card per pack. Tap the pack or drag the seal right to tear it. Let go halfway and it springs back.',
   '相同编号代表同一人，年龄可不同。':'The same number is the same person, at any age.','抽到时':'Drawn at','你的名字':'Your name','一生寿命，查看寿命排名':'Lifespan, see lifespan rank','无':'None','岁':'y ','还能活':'Years left','个月':'mo','年':'y','一生寿命':'Lifespan','已度过的寿命':'Life lived so far',
-  '六项属性雷达图':'Six-attribute chart','天赋':'Talents','体质':'Body','智力':'Mind','幸福':'Joy','名气':'Fame','运气':'Luck','相貌':'Looks',
+  '六项属性雷达图':'Six-attribute chart','天赋':'Talents','活力': 'Vitality','才思': 'Insight','心性': 'Temperament','声望': 'Prestige','机缘': 'Fortune','风采': 'Presence',
   '男':'Male','女':'Female','确定':'OK','测一测你的前世是谁':'Find out who you were in a past life','随机找到一个历史上和你同名同姓的人':'Meet someone in history with your exact name',
   '999亿+':'99.9B+','普通卡':'Common card','稀有卡':'Rare card','超稀有卡':'Super-rare card','SSR卡':'SSR card','UR卡':'UR card',
   '等级':'Level','语言':'Language','级':'Lv','货架重置':'Shelf resets','黄金包重置':'Gold pack resets','· 当前浏览器未能保存进度':'· this browser could not save progress',
   // packs (the parts of a pack's name)
   '基础':'Basic','黄金':'Gold','稀有':'Rare','超稀有':'Super Rare','超大稀有':'Mega Rare','前世回忆':'Past Life','同名之缘':'Namesake',
   '非洲':'Africa','亚洲':'Asia','欧洲':'Europe','美洲':'Americas','大洋洲':'Oceania','远古':'Prehistoric','古代':'Ancient','中世纪':'Medieval','近代':'Early Modern','现代':'Modern',
-  '儿童':'Children','青年':'Youth','老人':'Elders','女性':'Women','男性':'Men','天才':'Genius','美人':'Beauty','幸运':'Lucky','强壮':'Strong','战士':'Warriors',
+  '儿童':'Children','青年':'Youth','老人':'Elders','女性':'Women','男性':'Men','天才':'Genius','美人':'Beauty','福缘': 'Fortunate','强壮':'Strong','战士':'Warriors',
   '中国':'China','日本':'Japan','韩国':'Korea','印度':'India','巴基斯坦':'Pakistan','越南':'Vietnam','泰国':'Thailand','菲律宾':'Philippines','印尼':'Indonesia','土耳其':'Türkiye','伊朗':'Iran',
   '阿拉伯':'Arabia','埃及':'Egypt','尼日利亚':'Nigeria','埃塞俄比亚':'Ethiopia','肯尼亚':'Kenya','英国':'UK','法国':'France','德国':'Germany','意大利':'Italy','西班牙':'Spain','希腊':'Greece',
   '俄罗斯':'Russia','美国':'USA','墨西哥':'Mexico','巴西':'Brazil','秘鲁':'Peru','澳大利亚':'Australia',
@@ -29,7 +29,7 @@ I18N.en={ready:true,words:{
   // trophies
   '开包':'Opener','全家福':'Full House','巡番':'Series Hunter','同番':'Same Series','追番':'Genre Hunter','高人气':'High Popularity','主角':'Protagonist','百态':'Role Variety',
   '老将':'Veterans','资深':'Seniors','少年':'Youngsters','博学':'Polymath','多才':'Many Gifts','天纵':'Born Genius','极致':'Peak','六边形':'All-Rounder',
-  '强健':'Strong','聪慧':'Brilliant','喜乐':'Joyful','闻名':'Famous','俊美':'Good-looking','尝鲜':'Taster','豪气':'High Roller','淘金':'Gold Digger','识货':'Connoisseur',
+  '蓬勃': 'Thriving','敏思': 'Keen','怡然': 'Content','显扬': 'Renowned','卓然': 'Distinguished','尝鲜':'Taster','豪气':'High Roller','淘金':'Gold Digger','识货':'Connoisseur',
   '双喜':'Double Luck','欧气':'Hot Streak','非酋':'Cold Streak','夜猫子':'Night Owl','早起':'Early Bird','常来':'Regular','常客':'Shopper','挑剔':'Picky','主角团':'Lead Cast','配角团':'Supporting Cast',
   '心头好':'Favorites','支持':'Supporter',
 },pats:{
@@ -332,12 +332,12 @@ I18N.en.ui={
     "Sort collection",
     "Sort highest first",
     "Newest",
-    "Physique",
-    "Intellect",
-    "Happiness",
-    "Fame",
-    "Looks",
-    "Luck",
+    "Vitality",
+    "Insight",
+    "Temperament",
+    "Prestige",
+    "Presence",
+    "Fortune",
     "Lifespan"
   ]
 };

@@ -196,7 +196,7 @@ function lifespanTier(months){
   if(months===null)return 0;
   return [94,115,120,122].filter(years=>months>=years*12).length;
 }
-const ATTRIBUTES=['体质','智力','幸福','名气','相貌','运气'].map((name,i)=>{
+const ATTRIBUTES=['活力','才思','心性','声望','风采','机缘'].map((name,i)=>{
   const rng=randomFor(18769+i*821,0x6b55193d);
   let multiplier=2*Math.floor(rng()*(TOTAL/2))+1;
   if(multiplier%5===0)multiplier+=2;
@@ -3830,7 +3830,7 @@ const ANIME_WISHES=[
   '希望明天的战斗能按自己的节奏来',
 ];
 const ANIME_SCORE=[[35,92],[100,118],[120,138],[140,158],[160,186]];
-// 体质 智力 幸福 名气 相貌 运气. Hand-set faces keep well-known characters from inheriting a whole-series average.
+// 活力 才思 心性 声望 风采 机缘. Hand-set faces keep well-known characters from inheriting a whole-series average.
 const ANIME_STAT_FACE={
   127691:[2,2,1,2,2,1],45627:[2,1,-2,2,1,0],40:[2,-2,2,2,0,2],27:[2,2,-1,1,2,1],40882:[2,1,-2,2,0,-1],
   62:[2,-1,0,2,1,-2],417:[-1,2,-2,2,2,1],88572:[1,0,0,1,2,1],71:[-2,2,-1,2,-1,1],87275:[1,1,-2,1,0,-1],
@@ -4043,7 +4043,7 @@ function latinNameLanguage(name){
 const LANGS=[['en','English'],['zh','简体中文'],['zh-Hant','繁體中文'],['ja','日本語'],['ko','한국어'],['es','Español'],['pt','Português'],['fr','Français'],['de','Deutsch'],['it','Italiano'],['ru','Русский'],['ar','العربية'],['hi','हिन्दी'],['id','Bahasa Indonesia'],['tr','Türkçe'],['vi','Tiếng Việt'],['th','ไทย']];
 // Each language owns its phrases, patterns and interface labels.
 const I18N=Object.fromEntries(LANGS.filter(([code])=>code!=='zh').map(([code])=>[code,{ready:false,words:{},pats:{}}]));
-I18N.zh={ready:true,words:{},pats:{},ui:{"trophy":{"stop":["停止连抽","下一张后停止"],"centuries":["女主角","收集 {n} 位女性角色"],"silver":["人气王","收集 {n} 张热度 10000 以上的卡"]},"binderSort":["图鉴排序","从高到低排序","最新收录","体质","智力","幸福","名气","相貌","运气","一生寿命"]}};
+I18N.zh={ready:true,words:{},pats:{},ui:{"trophy":{"stop":["停止连抽","下一张后停止"],"centuries":["女主角","收集 {n} 位女性角色"],"silver":["人气王","收集 {n} 张热度 10000 以上的卡"]},"binderSort":["图鉴排序","从高到低排序","最新收录","活力","才思","心性","声望","风采","机缘","一生寿命"]}};
 const loadLanguage=createLanguageLoader(I18N,WISH_CALLS,i18nWishes);
 // wishes are built from templates: fill a language's templates with the same picks as the Chinese
 function i18nWishes(lang,M){
@@ -6748,9 +6748,9 @@ const TROPHY_TRACKS=[
   {id:'genius',name:'天纵',goal:n=>`拥有 ${n} 个 SSR 以上的天赋`,steps:[[1,TB],[5,TP],[12,TO],[15,TX]],value:s=>s.genius},
   {id:'peak',name:'极致',goal:n=>`拥有 ${n} 张单项属性达到 SSR 的卡`,steps:[[1,TB],[10,TP],[40,TO],[60,TX]],value:s=>s.peak},
   {id:'hex',name:'六边形',goal:n=>`拥有 ${n} 张六项属性都不低于 60 的卡`,steps:[[1,TB],[10,TP],[40,TO],[70,TX]],value:s=>s.hex},
-  attrTrack('body',0,'强健',[[20,TW],[100,TB],[300,TP],[800,TO],[1200,TX]]),attrTrack('mind',1,'聪慧',[[20,TW],[100,TB],[300,TP],[800,TO],[1200,TX]]),
-  attrTrack('joy',2,'喜乐',[[20,TW],[100,TB],[250,TP],[700,TO],[960,TX]]),attrTrack('fame',3,'闻名',[[1,TB],[3,TP],[8,TO],[12,TX]]),
-  attrTrack('looks',4,'俊美',[[10,TW],[60,TB],[200,TP],[500,TO],[720,TX]]),attrTrack('luck',5,'幸运',[[5,TW],[20,TB],[60,TP],[150,TO],[210,TX]]),
+  attrTrack('body',0,'蓬勃',[[20,TW],[100,TB],[300,TP],[800,TO],[1200,TX]]),attrTrack('mind',1,'敏思',[[20,TW],[100,TB],[300,TP],[800,TO],[1200,TX]]),
+  attrTrack('joy',2,'怡然',[[20,TW],[100,TB],[250,TP],[700,TO],[960,TX]]),attrTrack('fame',3,'显扬',[[1,TB],[3,TP],[8,TO],[12,TX]]),
+  attrTrack('looks',4,'卓然',[[10,TW],[60,TB],[200,TP],[500,TO],[720,TX]]),attrTrack('luck',5,'福缘',[[5,TW],[20,TB],[60,TP],[150,TO],[210,TX]]),
   {id:'kinds',name:'尝鲜',goal:n=>`开过 ${n} 种卡包`,steps:[[3,TW],[10,TB],[25,TP],[40,TO],[55,TX]],value:s=>save.trophy.kinds.length},
   {id:'ten',name:'豪气',goal:n=>`开启 ${n} 个 10 张的卡包`,steps:[[1,TB],[5,TP],[20,TO],[30,TX]],value:s=>tn('ten')},
   {id:'gold',name:'淘金',goal:n=>`开启 ${n} 个黄金包`,steps:[[1,TW],[5,TB],[15,TP],[30,TO],[36,TX]],value:s=>tn('gold')},
