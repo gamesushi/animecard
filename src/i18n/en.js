@@ -12,7 +12,7 @@ I18N.en={ready:true,words:{
   '让其他人也拥有这张卡！':'Let others own this card too!','分享不会使你失去这张卡，其他人可以通过首页的礼物入口领取':'Sharing keeps the card yours. Others claim it from Gifts on the home screen.',
   '只能分享自己打开卡包获得的卡片':'Only cards you opened yourself can be shared','查看更多':'More','暂无排名':'No rank yet','全人类排名':'Rank among all humans',
   '寿命排名':'Lifespan rank','卡片排名':'Card rank','开包说明':'How to open','每包一张。点击卡包，或向右拖动封口即可撕开。撕到一半松手会回弹。':'One card per pack. Tap the pack or drag the seal right to tear it. Let go halfway and it springs back.',
-  '相同编号代表同一人，年龄可不同。':'The same number is the same person, at any age.','抽到时':'Drawn at','你的名字':'Your name','一生寿命，查看寿命排名':'Lifespan, see lifespan rank','无':'None','岁':'y ','还能活':'Years left','个月':'mo','年':'y','一生寿命':'Lifespan','已度过的寿命':'Life lived so far',
+  '相同编号代表同一人，年龄可不同。':'The same number is the same person, at any age.','年龄':'Age','热度':'Popularity','定位':'Role','身高':'Height','体重':'Weight','生日':'Birthday','血型':'Blood type','抽到时':'Drawn at','你的名字':'Your name','一生寿命，查看寿命排名':'Lifespan, see lifespan rank','无':'None','岁':'y ','还能活':'Years left','个月':'mo','年':'y','一生寿命':'Lifespan','已度过的寿命':'Life lived so far',
   '六项属性雷达图':'Six-attribute chart','天赋':'Talents','活力': 'Vitality','才思': 'Insight','心性': 'Temperament','声望': 'Prestige','机缘': 'Fortune','风采': 'Presence',
   '男':'Male','女':'Female','其他':'Other','确定':'OK','测一测你的前世是谁':'Find out who you were in a past life','随机找到一个历史上和你同名同姓的人':'Meet someone in history with your exact name',
   '性别':'Gender','角色定位':'Role','全部性别':'All genders','全部定位':'All roles','主角':'Protagonist','配角':'Supporting','客串':'Cameo','角色':'Character','旁白':'Narrator',

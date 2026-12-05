@@ -3817,18 +3817,6 @@ function normalizeSave(raw){
 }
 const ANIME_BY_ID=new Map(ANIME_CHARACTERS.map(card=>[card.id,card]));
 const ANIME_POOLS=ANIME_CHARACTERS.reduce((pools,card)=>{pools[card.tier].push(card);return pools;},[[],[],[],[],[]]);
-const ANIME_WISHES=[
-  '想把这次没说完的话告诉重要的人',
-  '希望同伴都能平安',
-  '想再和大家吃一顿热的',
-  '希望下一次出手时不要再犹豫',
-  '想把一直练的那一招用出来',
-  '希望自己的选择没有拖累别人',
-  '想再看一次熟悉的那条街',
-  '希望还能见到那个人',
-  '想把肩膀上的担子先放下一会儿',
-  '希望明天的战斗能按自己的节奏来',
-];
 const ANIME_SCORE=[[35,92],[100,118],[120,138],[140,158],[160,186]];
 // 活力 才思 心性 声望 风采 机缘. Hand-set faces keep well-known characters from inheriting a whole-series average.
 const ANIME_STAT_FACE={
@@ -3915,13 +3903,17 @@ function buildAnimePerson(card,ageMonths){
   }
   const years=card.age??16+Math.floor(rng()*10);
   const age=Number.isInteger(ageMonths)?ageMonths:years*12;
+  const facts=ANIME_FACTS[card.id];
+  // Only show the fact row when all four core fields exist; partial rows look arbitrary.
+  const coreFacts=['身高','体重','生日','血型'];
+  const fullFacts=facts&&coreFacts.every(key=>facts.some(([label])=>label===key))?facts.filter(([label])=>coreFacts.includes(label)):null;
   return {
     id:card.id,anime:true,name:card.name,latin:card.latin,series:card.series,image:card.image,
     female:!!card.female,sex:card.sex||(card.female?'女':'男'),role:card.part||'角色',favourites:card.favourites,
     age,life:null,remaining:null,maxAge:age,birth:2000,month:0,year:2000,region:'东亚',
     nation:card.series,place:card.series,era:'现代',profile:'japan',
-    wish:ANIME_WISHES[card.id%ANIME_WISHES.length],wishId:0,wishKind:'famous',
-    facts:ANIME_FACTS[card.id]||null,
+    wish:null,wishId:0,wishKind:'famous',
+    facts:fullFacts,
     attributes,tags,score,tier:card.tier,x:1,art:'modern',
   };
 }
@@ -4708,7 +4700,7 @@ function renderPerson(p,source,animate=false,cue=null){
   const grade=RARITIES[p.tier].key;
   const identityLine=p.anime
     ? `<p class="origin"><span>${safe(p.series)}</span><br>${safe(p.sex|| (p.female?'女':'男'))}${role}</p>
-    <dl class="life"><div><dt>登场</dt><dd>${p.age?formatAge(p.age):'未详'}</dd></div><div><dt>热度</dt><dd><strong>${number(p.favourites||0)}</strong></dd></div><div><dt>定位</dt><dd>${safe(p.role||'角色')}</dd></div></dl>
+    <dl class="life"><div><dt>年龄</dt><dd>${p.age?formatAge(p.age):'未详'}</dd></div><div><dt>热度</dt><dd><strong>${number(p.favourites||0)}</strong></dd></div><div><dt>定位</dt><dd>${safe(p.role||'角色')}</dd></div></dl>
     ${p.facts?.length?`<ul class="facts">${p.facts.map(([label,value])=>`<li><span>${safe(label)}</span><b>${safe(value)}</b></li>`).join('')}</ul>`:''}`
     : `<p class="origin"><span>${birthLabel(p)}出生</span> · ${origin}<br>${calendar(p.year)} · ${p.female?'女':'男'}${role}</p>
     <dl class="life"><div><dt>抽到时</dt><dd>${formatAge(p.age)}</dd></div><div><dt>还能活</dt><dd>${lifeKnown?ageApprox+formatRemaining(p.remaining):'—'}</dd></div><div class="life-span ${lifeTier?'rare-life '+lifeRarity:''}"><dt><button type="button" class="life-rank-trigger" data-life-rank aria-label="一生寿命，查看寿命排名">一生寿命${badge(lifeTier)}</button></dt><dd>${lifeKnown?ageApprox+formatAge(p.life):'未详'}</dd></div></dl>
